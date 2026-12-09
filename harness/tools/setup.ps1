@@ -50,7 +50,7 @@ if ($OnLinux) {
             @("files/bin/wine", "dist/bin/wine") | ForEach-Object { Join-Path (Split-Path $bin) $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
         } else { $bin }
         if ($wine) { $settings.wine = $wine; Write-Host "Proton wine: $wine" }
-        else { Write-Host "No wine binary next to $bin: set `"wine`" in $MachineSettings to <proton>/files/bin/wine." }
+        else { Write-Host "No wine binary next to ${bin}: set `"wine`" in $MachineSettings to <proton>/files/bin/wine." }
     } else { Write-Host "Proton/Wine build unknown: set `"wine`" in $MachineSettings to <proton>/files/bin/wine (e.g. a GE-Proton in compatibilitytools.d)." }
 }
 elseif ($Cfg.kit -and (Test-Path "$Kit\CreatePlainMod.bat")) { $settings.kit = $Cfg.kit; Write-Host "Zone Kit: $Kit" }
