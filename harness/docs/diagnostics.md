@@ -40,7 +40,10 @@
   numbers (a flag, a counter, a code).
 - UE4SS Lua limits: struct field values of game structs are opaque (`TrivialObject`, no accessor); `LoopAsync` work
   must go through `ExecuteInGameThread`; `RegisterKeyBind` twice in one process crashes (guard reloads with a global
-  flag); calling anim functions from Lua crashes. Lua is fine for enumerating objects, names and zero-arg calls.
+  flag); calling anim functions from Lua crashes. Lua is fine for enumerating objects, names and zero-arg calls,
+  except: `FindAllOf("NiagaraComponent")` + `c:GetAsset():GetFName()` on each crashed the game inside UE4SS.dll
+  (access violation reading 0x18, `pcall` does not catch it; Extended Weapon Customization 2026-12-10). Read
+  Niagara state from the mod's own Blueprint instead.
 - UE4SS Debug GUI (`UE4SS-settings.ini` `[Debug]` `GuiConsoleEnabled = 1`, `RenderMode = GameViewportClientTick`)
   gives Live View of all objects; Ctrl+R reloads Lua mods.
 - If UE4SS.log shows repeated `AOB scan` failures then `Fatal Error`, nothing of ours loaded: a game update needs new

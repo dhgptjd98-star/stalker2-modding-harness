@@ -109,6 +109,15 @@ generators in the mod's `zonekit/tools/gen_*.py`; lift reusable node builders in
   compiler warns "<node> was pruned because its Exec pin is not connected". `KismetSystemLibrary.
   GetConsoleVariableFloatValue` / `IntValue` / `BoolValue` are exec nodes in UE 5.5 (ImmersiveFixes 2026-11-10).
   Give such a call `execute` / `then` pins and put it in the exec chain.
+- **A node with a wrong `Class=` module path is dropped silently** (no error, its links vanish). Nodes outside
+  `/Script/BlueprintGraph`: the EnhancedInputAction event is `/Script/InputBlueprintNodes.K2Node_EnhancedInputAction`
+  (body `InputAction="/Script/EnhancedInput.InputAction'<asset>'"`; exec outs `Triggered` / `Started` / `Ongoing` /
+  `Canceled` / `Completed`, then `ActionValue`; the editor adds the rest). Check node classes like functions:
+  `unreal.find_object(None, "/Script/<Module>.<NodeClass>")`.
+- Calls of interface functions on an object (e.g. `EnhancedInputSubsystemInterface.AddMappingContext` on the
+  `K2Node_GetSubsystemFromPC` result, `CustomClass=` the subsystem class) are `K2Node_Message`, `self` typed `Object`.
+- In a `ModWorldSubsystem` Blueprint, `K2Node_SpawnActorFromClass` has no `WorldContextObject` pin (pasting one fails
+  the compile: "In use pin ... no longer exists"); its `SetTickEnabled` parameter is `bIsEnabled`.
 - **Cast output pin names use the class display name with spaces**: `AsInput Mapping Context`,
   `AsInteractable Item Container`, `AsDead Body` (a misspelled pin silently drops its links).
 - From Git Bash, `ue_exec.py --arg ASSET=/Mod/...` gets its path rewritten to `C:/Program Files/Git/Mod/...` (MSYS

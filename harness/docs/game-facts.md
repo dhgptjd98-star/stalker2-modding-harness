@@ -3,6 +3,37 @@
 Facts established in game (probe or tester) or from the kit, with the mod that found them. Add to this whenever a
 mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_dump2.txt` unless noted.
 
+## Weapon attachments
+- Vanilla `SortGroup` directions in the T (attach selector) menu: Up = scope, Left = silencer, Right = magazine,
+  Down = underbarrel (`AttachPrototypes.cfg` templates). The T menu installs **one attach per direction**: two items
+  sharing a `SortGroup` (e.g. a laser and a flashlight both `Left`) replace each other there, even when their
+  `EAttachSlot`s differ. Dragging the item onto the weapon in the inventory installs both (native slots are separate)
+  (Extended Weapon Customization, tester-verified).
+- No way found to install a *chosen* attach item from a mod (2026-12, editor Python sweep of every reflected class):
+  the inventory drag-onto-weapon path is native only (`InventoryNew`, `ItemSlotBaseWidget` expose nothing callable);
+  `AttachSelectorView` exposes only `attach_selector_slot_select` / `attach_selector_slot_right` /
+  `attach_selector_detach_all` (drive the open T menu's own cursor); `PC.install_requested_attach()` takes no item;
+  no console command (`console-commands.md`) or quest node installs an attach. A custom attach menu can therefore
+  only steer the vanilla T menu and inherits its one-per-direction rule.
+- The native install path for a chosen item exists but is not reflected: retail exe strings
+  `ERightClickMenu::AttachToWeapon` / `DetachAttach` / `DetachAllAttaches` (inventory right-click),
+  `EActionType::InstallAttach`, `DetachAllAttachByDirection`, `UninstallAttach`. `ActionType.INSTALL_ATTACH` is visible
+  to Blueprint only as an enum (`PC.is_action_active`, action notifies); nothing reflected starts it. Calling it
+  needs native code (UE4SS C++ / ASI) located by reverse engineering (`reverse-engineering.md`).
+- A weapon that already uses all four directions (AR416: scope, silencer, magazines, grip/GL) has no free direction
+  for an extra kind of attach in the T menu.
+- **An installed `WeaponFlashlight` attach gives no light**: `FlashlightPrototypes.cfg` `WeaponFlashlightTest` is
+  unfinished; installing only shows a message. A working weapon light is a mod actor (Extended Weapon Customization,
+  tester-verified 2026-12-10; same idea as Nexus 1907): a `ModWorldSubsystem` keeps one actor with a SpotLight; every
+  0.2 s it scans `GetPlayerPawn` → `K2_GetComponentsByClass(StaticMeshComponent)` (the installed attach meshes are
+  components there), matches a visible one by `GetDisplayName(StaticMesh)` prefix, `K2_AttachToComponent` at the
+  mesh's `SpotlightSocket` (snap) and shows the light; hides it when none matches.
+- **SpotLight intensity units**: `Unitless` 25 is about 0.04 cd, effectively dark; vanilla flashlight extra lights
+  use 7-18 (`ExtraLightDistanceBasedParameters`). Use `Candelas` (40 cd reads as a strong weapon light). A light that
+  starts inside the attach mesh with shadows on is swallowed by the mesh; keep the socket in front of the lens.
+- Check attach-mesh sockets against the geometry before trusting them: side variants rotated from a top mesh can keep
+  the top variant's socket (measured with `ProceduralMeshLibrary.get_section_from_static_mesh` front-face vertices).
+
 ## Player (`PC`, `/Script/Stalker2.PC`; runtime class `BP_Stalker2Character_C`)
 - Class members from line ~5141. Useful BP surface: `can_use_inventory`, `contextual_action` / `bInContextualAction`
   (BP-writable, but writing it changes nothing by itself), `is_interaction_in_progress`, `is_using_pda`,
