@@ -31,6 +31,12 @@ Begin Object ...
   type names (1012+, the 2.0 kit writes 1013). Output verified byte-identical to the original tool on 8 current and 4
   legacy skeletons (2026-11-01). Rotators are serialised Pitch, Yaw, Roll; Vector/Rotator are 3 doubles.
 - Put the text on the clipboard yourself (`Set-Clipboard -Value (Get-Content <file> -Raw)`).
+- `IsOnSkeleton=0` puts the socket on the mesh instead of the skeleton: use it when the skeleton is vanilla or shared.
+- Why paste and not Python: on `SkeletalMeshSocket`, `SocketName` and `BoneName` are read-only from editor Python
+  ("read-only and cannot be set"), so `SkeletalMesh.add_socket` can only add an unnamed socket on no bone
+  (`EditorSkeletalMeshLibrary.rename_socket` fixes the name, nothing fixes the bone). Existing sockets' location and
+  rotation are writable. Static meshes are fully scriptable: `new_object(StaticMeshSocket, outer=mesh)`, set
+  `socket_name` / `relative_location` / `relative_rotation`, `mesh.add_socket(s)`, save (verified 2026-12-11).
 
 ## AnimCollection maps (`PlayerFirearmAnimCollection`)
 Weapon attach animations live in `AnimCollection_fp_<gun>` under `_STALKER2/Animations/Weapons/<class>/<gun>/AnimCollections/`.
