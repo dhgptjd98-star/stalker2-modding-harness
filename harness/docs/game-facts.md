@@ -250,3 +250,8 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `AgentLODBiasForCinematicsAndDialogs 0` did not stop the dialogue-start hair flicker; it stopped only after the same
   conversation was entered a few times (2026-11-10). Research: ImmersiveFixes
   `zonekit/research/2026-11-06-npc-hair-flicker.md`.
+- **Variable-zoom scopes exist natively but are unused**: every attach has `Scope.ZoomCoefficients` (array) +
+  `BaseZoomCoefficientIndex` + `ChangeZoomScopeSound`; all vanilla scopes list one entry (1.0). The exe has
+  `IA_ChangeScopeZoom` (`/Game/_Stalker_2/data/input/InputActions/`), `UChangeScopeZoomIPU`, `NewZoomIndex`, but no
+  vanilla IMC maps `IA_ChangeScopeZoom` (only binocular / PDA-map zoom keys are bound). A mod's own IMC can map it;
+  untested whether the native unit then steps the index (kit survey 2026-12-10).

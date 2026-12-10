@@ -118,6 +118,25 @@ generators in the mod's `zonekit/tools/gen_*.py`; lift reusable node builders in
   `K2Node_GetSubsystemFromPC` result, `CustomClass=` the subsystem class) are `K2Node_Message`, `self` typed `Object`.
 - In a `ModWorldSubsystem` Blueprint, `K2Node_SpawnActorFromClass` has no `WorldContextObject` pin (pasting one fails
   the compile: "In use pin ... no longer exists"); its `SetTickEnabled` parameter is `bIsEnabled`.
+- **Adding a float variable from editor Python**: `BlueprintEditorLibrary.get_basic_type_by_name("float")` (and
+  `"double"`) silently returns an **int** pin type; use `"real"` (PinCategory `real`, SubCategory `double`). The
+  compile then fails with "Can't connect pins ... Convert Integer to Float". A variable's type cannot be changed from
+  Python: add a new one and drop the old with `remove_unused_variables` after the re-paste.
+- `MaterialInstanceDynamic.K2_GetScalarParameterValue` ("Get Scalar Parameter Value") has exec pins: pasted as pure it
+  is pruned. Changing a mesh's material glow at runtime: `PrimitiveComponent.CreateDynamicMaterialInstance(slot)`
+  (reuses an existing MID), then `SetScalarParameterValue`. Weapon / attach materials (`M_PBR_FOV`,
+  `M_Weapon_SpecGloss`) scale emissive by the scalar `EmissiveMult` and tint it with the vector `EmissiveColor`
+  (static switch `UseEmissive` off = no glow at all).
+- **Never T3D-export a big master material** (`AssetExportTask` on `/Game/_Stalker_2/Materials/M_PBR_FOV_OLD`): the
+  editor died with an access violation (2026-12-10). Material *functions* (`MF_EmissiveFunction`) export fine. Read
+  a master's switches and params from an instance with `MaterialEditingLibrary` instead.
+- Same emissive value, different visible glow per attachment: the glow is masked by the alpha of the `RMAE_VT`
+  texture, painted differently per model, so each model needs its own `EmissiveMult` (one laser needed 100x another).
+- **Attach / weapon glow that fades in the dark**: the static switch `UseEyeAdaptation` (on in `MI_PBR_Weapons`, so
+  every child inherits it) divides the emissive by the auto-exposure (`MF_EmissiveFunction`): the glow never brightens
+  with the exposure and dies next to a dark scene, and editor-tuned `EmissiveMult` values (0.01-0.1) are invisible in
+  game. Switch it off on the instance and raise `EmissiveMult` (~40x: 0.05 -> 2.0 read well day and night on a laser
+  sight indicator, Extended Weapon Customization 2026-12-10).
 - **Cast output pin names use the class display name with spaces**: `AsInput Mapping Context`,
   `AsInteractable Item Container`, `AsDead Body` (a misspelled pin silently drops its links).
 - From Git Bash, `ue_exec.py --arg ASSET=/Mod/...` gets its path rewritten to `C:/Program Files/Git/Mod/...` (MSYS
