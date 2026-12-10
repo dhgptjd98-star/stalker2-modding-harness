@@ -12,6 +12,9 @@
 | Cook log | `%TEMP%\<Mod>_cook.log` |
 
 ## Without UE4SS
+- PIE screenshots from editor Python (`AutomationLibrary.take_high_res_screenshot`, `HighResShot`) render the world
+  without the first-person weapon and FX; to see the FPP view, capture the editor window itself (computer-use on the
+  kit exe `Stalker2ModEditor-Win64-Shipping.exe`), or measure: sim-cache particle positions vs socket locations.
 - `Print String` is stripped in Shipping. Use visible side effects, counters on the mod actor read back by a probe,
   or a canary key.
 - Check the cooked result instead of guessing: extract the staged container (`UnrealPak <x>.utoc -Extract <dir>`)

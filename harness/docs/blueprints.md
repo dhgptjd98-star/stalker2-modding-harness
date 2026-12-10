@@ -168,6 +168,14 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   from a duplicated source instead (`rename(outer=...)`, see `input.md`).
 - A SoftClassProperty only accepts a real class object from Python (`tools/editor/set_bp_default.py`).
 - CDO flags such as `AutoReceiveInput = Player0` on an actor Blueprint can be set from Python.
+- Actor tick settings too: `t = cdo.get_editor_property('primary_actor_tick')`, set `tick_group`
+  (`unreal.TickingGroup.TG_POST_UPDATE_WORK`), `tick_interval`, `start_with_tick_enabled`, write it back, compile.
+  `ActorTickFunction` has no `can_ever_tick` in Python. Saving fails (returns False) while PIE runs.
+- Material parameter collections at runtime: `unreal.MaterialLibrary.get/set_vector_parameter_value(world, mpc, name,
+  LinearColor)` (there is no `KismetMaterialLibrary` in Python).
+- Editor-Python per-frame callbacks (`register_slate_post_tick_callback`) run **after** the frame was queued for
+  rendering: a value they write (MPC, transform) shows one frame late and visibly trails a moving first-person weapon.
+  Fine for a quick PIE mock-up; the real thing is a runtime actor ticking in `TG_PostUpdateWork`.
 
 ## Replacing a big graph: never Ctrl+A / Delete it in the editor (ImmersiveLooting 2026-10-30)
 - Deleting a ~3,700-node / 14,000-pin event graph in one go made the editor reach ~118 GB of virtual memory and die
@@ -198,6 +206,9 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   `bShowMouseCursor` need `GetPlayerController(0)` (PlayerController), not a `PC` reference.
 
 ## Editor traps
+- A by-ref struct input (e.g. `SetVectorParameterValue.ParameterValue`, a `const FLinearColor&`) must be **connected**
+  in paste text: a `DefaultValue` alone fails compile ("must have an input wired into it ... by ref params expect a
+  valid input"). Feed it from a pure Make node (`KismetMathLibrary.MakeColor`).
 - **Save before Compile** on big edits; a compiler crash loses unsaved work. Wait ~10 s after a save before cooking.
 - After any asset rename: Compile every referencer (bytecode is stale until then) and re-check pins; use
   `tools/editor/move_asset.py`, which also deletes the redirector (a redirector in Content gets cooked).
