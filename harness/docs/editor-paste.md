@@ -31,7 +31,9 @@ Begin Object ...
   type names (1012+, the 2.0 kit writes 1013). Output verified byte-identical to the original tool on 8 current and 4
   legacy skeletons (2026-11-01). Rotators are serialised Pitch, Yaw, Roll; Vector/Rotator are 3 doubles.
 - Put the text on the clipboard yourself (`Set-Clipboard -Value (Get-Content <file> -Raw)`).
-- `IsOnSkeleton=0` puts the socket on the mesh instead of the skeleton: use it when the skeleton is vanilla or shared.
+- `IsOnSkeleton=0` (meant for mesh sockets) added nothing when pasted in the Skeleton tree (2026-12-11, Kharod copy;
+  the mesh saved without the sockets). Use `IsOnSkeleton=1` on a skeleton the mod owns; for a vanilla or shared
+  skeleton, give the mod a skeleton copy first.
 - Why paste and not Python: on `SkeletalMeshSocket`, `SocketName` and `BoneName` are read-only from editor Python
   ("read-only and cannot be set"), so `SkeletalMesh.add_socket` can only add an unnamed socket on no bone
   (`EditorSkeletalMeshLibrary.rename_socket` fixes the name, nothing fixes the bone). Existing sockets' location and
