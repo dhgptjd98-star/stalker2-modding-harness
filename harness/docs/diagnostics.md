@@ -84,7 +84,11 @@ steps. Known not-ours: the sleep black-screen soft hang (vanilla with all paks o
 set it hangs; bisect order if the tester wants it: UltraPlusExtensions → UObjectCacheMod → other time/weather mods).
 Also not ours: a crash whose game log ends `Streamline/DLSSG present failed ... DXGI_ERROR_INVALID_CALL` (NVIDIA frame
 generation; the dump's stack runs through `sl.interposer.dll` into the game's fatal-error exit, exception code
-0x4000 raised from KERNELBASE). UE4SS writes `crash_*.dmp` for any crash once loaded; that alone does not make it a
+0x4000 raised from KERNELBASE). Also not ours: a save that never finishes loading (loading screen stays, the UE4SS log shows the world and
+`PlayerController:ClientRestart` done) while UE4SS is attached at all: seen with the Nexus package "UE4SS 2.1.0
+Steam" (UE4SS v3.0.1 Beta custom) on saves made at night after sleeping; it hung with every UE4SS mod and every
+`Hook*` setting off and loaded with `Binaries\Win64\dwmapi.dll` renamed (2026-12). Bisect order for a load hang:
+mod pak parked → UE4SS mods off → UE4SS off (rename `dwmapi.dll`). UE4SS writes `crash_*.dmp` for any crash once loaded; that alone does not make it a
 UE4SS mod's fault.
 
 **The save is a suspect too.** A fault can live in the tester's save and survive removing the mod (Immersive Looting
