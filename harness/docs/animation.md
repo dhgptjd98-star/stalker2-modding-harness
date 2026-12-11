@@ -236,3 +236,23 @@ location / forward (`PlayerCameraManager`), and scale it by the same `s`. `MPC_F
   makes the hand jump there.
 - Left-hand item point: bone `jnt_l_weapon` (child of `jnt_l_hand`; the game's `AttachItem PickingUpItem` socket).
   `jnt_item` / `jnt_unequipped_item` / `jnt_camera` are root children, not hand bones.
+
+## Per-attachment base poses and the left hand on a grip (EWC 2026-12-11)
+- A weapon's `PlayerFirearmAnimCollection` has `WeaponAnimations.AttachWeaponAnimCollections` (attach SID ->
+  variant collection): vanilla routes grenade/buck launchers this way (Kharod: `EN_GLaunch_1`, `EN_BuckLaunch_1`).
+  A mod can add an entry for any attach SID: duplicate the collection, change `PlayerWeaponBasePoses` (`GripIdle`,
+  `GripAimIdle`), route it from the base collection (editor Python: map set + save). Verified in PIE: the variant's
+  arms pose is used while that attachment is on. The variant is a full copy: later edits to the base (e.g.
+  `AttachingBySID`) must be repeated on it.
+- **Where the left hand sits on a foregrip is not in the arms pose.** The weapon AnimBP layers a grip pose
+  (`AS_<gun>_fp_idle_grip`, weapon skeleton) on branch `jnt_l_hand` of the weapon skeleton; that bone is the
+  left-hand IK target. Changing only the arms `GripIdle` turns the fingers/elbow but leaves the hand on the old spot.
+  A new grip shape needs a weapon-skeleton pose with `jnt_l_hand` moved, and the AnimBP's grip sequence nodes bound
+  to a variable switched by the mounted mesh (a static mesh child of the weapon on `GripSocket`).
+- Porting a grip hold between guns: keep `jnt_l_hand` at the same transform relative to `GripSocket` (socket on
+  `jnt_offset`, component space of the weapon pose). Vanilla vertical grips on the m16 and the Kharod sit within
+  1.6 cm / 18 deg of each other in that frame. The arms skeleton's `jnt_r_weapon` / `jnt_weapon` are the same in
+  every weapon's idle, so they are no frame for this.
+- Editor Python can add a Blueprint member variable (`BlueprintEditorLibrary.add_member_variable` with
+  `get_object_reference_type(unreal.AnimSequence)`, compile, set the default on the generated class CDO, save). It
+  cannot reach AnimGraph nodes or their property bindings: the tester binds those in the Details panel.

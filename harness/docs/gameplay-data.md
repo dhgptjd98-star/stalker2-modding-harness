@@ -111,6 +111,14 @@ under `FreeStalkers`), special factions (`ArenaEnemy`, `ArenaFriend`, bosses), a
 - An upgrade targeting a part the weapon has no non-modification branch for most likely does not display (seen on
   a `Body` fire-mode upgrade for the SVU; config analysis 2026-10-07, not checked in game).
 
+## Weapon attachments (`WeaponGeneralSetupPrototypes` `CompatibleAttachments`)
+- Each entry: `AttachPrototypeSID`, `Socket` (on the weapon's skeletal and world meshes), `WeaponSpecificIcon`,
+  `IconPosX/Y`, optional `RequiredUpgradeIDs`, `AdditionalMeshes` (extra meshes such as a rail on another socket).
+- Optional per-entry `MeshPrototypeSID` replaces the attach item's own mesh **on that weapon only** (47 vanilla uses,
+  e.g. Zubr `HP_Laser_1` -> `HP_Laser_1_Left`, silencer variants per pistol). Use it when an attachment's model
+  clashes with one weapon's shape instead of making a weapon-specific item.
+- Add entries to another weapon with a `{bpatch}` on its `CompatibleAttachments` and new unique indices.
+
 ## Lairs (A-Life spawn points)
 `SpawnActorPrototypes/WorldMap_WP/<GUID>.cfg` (one lair per file, `SpawnType = ESpawnType::LairSpawner`),
 `LairPrototypes.cfg` + `LairPrototypes/GenericLairPrototypes.cfg`, `ObjPrototypes/*` (archetypes),
