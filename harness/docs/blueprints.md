@@ -78,6 +78,13 @@ generators in the mod's `zonekit/tools/gen_*.py`; lift reusable node builders in
   editor (`unreal.find_object(None, "/Script/Engine.<Class>:<Function>")`; inherited functions such as
   `GetSocketLocation` resolve only on the declaring class), and after the paste compare function counts of the export
   with the paste.
+- **Object pin defaults to mod assets can vanish on paste** (EWC 2026-12-11, AnimBP EventGraph): `DefaultObject`
+  on an `==` (Object) B pin (a StaticMesh) and on a `Set` of an AnimSequence variable, both under `/<Mod>/`, came out
+  empty after the paste, with no error; a `/Game/...` default in the same paste survived. The graph compiles and
+  silently takes the wrong branch. After every paste, export the asset and check each `DefaultObject` the paste
+  carried; to fix, have the tester select the asset in the Content Browser and press the pin's Use Selected Asset
+  arrow (a dropdown pick on an `Object`-typed pin did not stick once). Cause not confirmed (unloaded asset at paste
+  time is the suspect: load the assets with `unreal.load_asset` before asking for the paste).
 - **An asset export also contains the nodes deleted in this editor session** (the undo buffer keeps them; a garbage
   collection does not drop them): they come out with the graph's path like live nodes, so counting `Begin Object`
   lines per graph overcounts after every Ctrl+A / Delete / paste (ImmersiveLooting: a 754-node page "had" 2968). Count
