@@ -15,6 +15,8 @@ of 20-200 nodes (event graphs and anim graphs).
    `lift_group(export, "EventGraph", "EWC_", replace)` lifts a whole named group (e.g. 80+ nodes ported from one
    weapon AnimBP to another) keeping positions, pin ids and the links inside the group; `replace` swaps asset paths
    and the self class per line. The target must not already hold nodes with those names (delete the old group).
+   Reading an export back: nodes the tester deleted stay in the package (and the T3D) as objects under the graph
+   until the editor is restarted; only the graph's `Nodes(N)=` list says what is really in it. Exports are UTF-16.
 3. Put it on the clipboard (`Set-Clipboard -Value (Get-Content <file> -Raw)`), the tester clicks into the graph and
    presses Ctrl+V, then wires only the 1-3 pins that connect to nodes outside the block. **Links to nodes that are
    not in the paste are dropped**, so keep external wiring minimal and name those pins exactly.
