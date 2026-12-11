@@ -35,10 +35,19 @@ Begin Object ...
   the mesh saved without the sockets). Use `IsOnSkeleton=1` on a skeleton the mod owns; for a vanilla or shared
   skeleton, give the mod a skeleton copy first.
 - Why paste and not Python: on `SkeletalMeshSocket`, `SocketName` and `BoneName` are read-only from editor Python
-  ("read-only and cannot be set"), so `SkeletalMesh.add_socket` can only add an unnamed socket on no bone
-  (`EditorSkeletalMeshLibrary.rename_socket` fixes the name, nothing fixes the bone). Existing sockets' location and
-  rotation are writable. Static meshes are fully scriptable: `new_object(StaticMeshSocket, outer=mesh)`, set
+  ("read-only and cannot be set"), so `SkeletalMesh.add_socket` only adds an unnamed socket. The bone can be set with
+  `socket.initialize_socket_from_location(skel_comp, world_loc, normal)` (closest bone; pass the bone's own world
+  location on a temporary `SkeletalMeshActor`), but the name cannot: every `rename_socket` (`SkeletalMesh`,
+  `SkeletalMeshEditorSubsystem`, `EditorSkeletalMeshLibrary`) renames **skeleton** sockets only (log: "does not
+  exist on the Skeleton"), returns False for mesh sockets, and cannot find an unnamed one. Existing sockets' location
+  and rotation are writable. Static meshes are fully scriptable: `new_object(StaticMeshSocket, outer=mesh)`, set
   `socket_name` / `relative_location` / `relative_rotation`, `mesh.add_socket(s)`, save (verified 2026-12-11).
+- **Named mesh sockets from Python, no paste** (verified 2026-12-11, 8 weapon meshes, survive a package reload):
+  take an asset that already holds sockets with the wanted names and bone (any skeleton or mesh, e.g. one the tester
+  pasted once), `duplicate_asset` it to a temporary path, `find_object(None, "<tmp path>:<socket subobject name>")`,
+  `socket.rename("<new obj name>", target_mesh)` (moves the object into the target package), then
+  `target_mesh.add_socket(socket, False)` (mesh-only, so a vanilla skeleton stays untouched), set location/rotation,
+  save, delete the temporary asset. One pasted set of names can seed any number of meshes this way.
 
 ## AnimCollection maps (`PlayerFirearmAnimCollection`)
 Weapon attach animations live in `AnimCollection_fp_<gun>` under `_STALKER2/Animations/Weapons/<class>/<gun>/AnimCollections/`.
