@@ -31,8 +31,11 @@ def _blocks(lines, export_path):
 
 
 class Lifted:
-    def __init__(self, export_file, export_path, new_name, x, y, replace=None):
-        lines = open(export_file, encoding="utf-8", errors="replace").read().splitlines()
+    def __init__(self, export_file, export_path, new_name, x, y, replace=None, keep_links=None, lines=None):
+        """keep_links: set of node names; when given, PinIds and NodePos stay as exported and LinkedTo keeps only
+        links to those nodes (lift a whole group with its internal wiring, see lift_group)."""
+        if lines is None:
+            lines = open(export_file, encoding="utf-8", errors="replace").read().splitlines()
         self.cls, body = _blocks(lines, export_path)
         assert self.cls and body, export_path
         self.name, self.links, self.pin_ids = new_name, {}, {}
@@ -56,18 +59,26 @@ class Lifted:
                     k += 1
                 blk.append("   End Object")
                 out += blk
-            elif s.startswith("NodePosX="):
+            elif s.startswith("NodePosX=") and x is not None:
                 out.append(f"   NodePosX={x}")
-            elif s.startswith("NodePosY="):
+            elif s.startswith("NodePosY=") and y is not None:
                 out.append(f"   NodePosY={y}")
             elif s.startswith("NodeGuid="):
                 out.append(f"   NodeGuid={G()}")
             elif s.startswith("CustomProperties Pin"):
                 pn = re.search(r'PinName="([^"]+)"', s).group(1)
-                pid = G()
-                self.pin_ids[pn] = pid
-                s = re.sub(r"PinId=[0-9A-F]+", f"PinId={pid}", s)
-                s = re.sub(r"LinkedTo=\([^)]*\),", "", s)
+                if keep_links is not None:
+                    self.pin_ids[pn] = re.search(r"PinId=([0-9A-F]+)", s).group(1)
+
+                    def keep(m):
+                        kept = [e for e in m.group(1).split(",") if e.strip() and e.split()[0] in keep_links]
+                        return "LinkedTo=(" + "".join(e + "," for e in kept) + ")," if kept else ""
+                    s = re.sub(r"LinkedTo=\(([^)]*)\),", keep, s)
+                else:
+                    pid = G()
+                    self.pin_ids[pn] = pid
+                    s = re.sub(r"PinId=[0-9A-F]+", f"PinId={pid}", s)
+                    s = re.sub(r"LinkedTo=\([^)]*\),", "", s)
                 out.append("   " + s)
             elif s.startswith("ErrorType=") or s.startswith("ErrorMsg="):
                 pass
@@ -96,3 +107,21 @@ class Lifted:
 def link(a, a_pin, b, b_pin):
     a.links.setdefault(a_pin, []).append((b, b_pin))
     b.links.setdefault(b_pin, []).append((a, a_pin))
+
+
+def lift_group(export_file, graph, prefix, replace=None):
+    """Lift every node of `graph` (e.g. "EventGraph") whose name starts with `prefix`, keeping positions, PinIds
+    and the links between them (links to nodes outside the group are dropped). Returns paste text lines.
+    Give the group's nodes a unique name prefix in the source Blueprint first (rename nodes via editor Python
+    or a previous lift); the target Blueprint must not already contain nodes with these names."""
+    lines = open(export_file, encoding="utf-8", errors="replace").read().splitlines()
+    names = []
+    for l in lines:
+        m = re.match(r'\s*Begin Object Class=\S+ Name="([^"]+)" ExportPath="[^"]*:' + re.escape(graph) + r'\.([^"\']+)', l)
+        if m and m.group(1).startswith(prefix) and m.group(1) not in names:
+            names.append(m.group(1))
+    keep = set(names)
+    out = []
+    for n in names:
+        out += Lifted(export_file, ":" + graph + "." + n, n, None, None, replace, keep_links=keep, lines=lines).text()
+    return names, out

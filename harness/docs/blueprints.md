@@ -12,6 +12,9 @@ of 20-200 nodes (event graphs and anim graphs).
    **both** ends, `graph.box(...)` comment boxes) on top of `bp_t3d.py` (pin/type strings, fresh 32-hex GUIDs).
    `t3d_lift.py` lifts real nodes out of an exported T3D (e.g. the game's own AnimGraph nodes with their nested
    binding sub-objects), renames them, gives every pin a fresh id and lets you relink them.
+   `lift_group(export, "EventGraph", "EWC_", replace)` lifts a whole named group (e.g. 80+ nodes ported from one
+   weapon AnimBP to another) keeping positions, pin ids and the links inside the group; `replace` swaps asset paths
+   and the self class per line. The target must not already hold nodes with those names (delete the old group).
 3. Put it on the clipboard (`Set-Clipboard -Value (Get-Content <file> -Raw)`), the tester clicks into the graph and
    presses Ctrl+V, then wires only the 1-3 pins that connect to nodes outside the block. **Links to nodes that are
    not in the paste are dropped**, so keep external wiring minimal and name those pins exactly.
