@@ -47,6 +47,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   instead, and preinstall the side/bottom one (tester-verified 2026-12-12).
 - `PreinstalledAttachmentsItemPrototypeSIDs` apply only when the weapon item is created; weapons already in a save
   keep their old preinstalled attaches (spawn a new one to test).
+- `PC.laser_sight_component` (`LaserSightComponent`) exposes nothing to Blueprint. The attach events
+  `on_requested_attach_equip_completed_bp` / `_interrupted_bp` and `on_attach_install_default(attach_type)` are
+  events of the player class: a mod Blueprint can only receive them by overriding the character; UE4SS Lua
+  `RegisterHook` can catch them without one (2026-12-13).
 - A weapon that already uses all four directions (AR416: scope, silencer, magazines, grip/GL) has no free direction
   for an extra kind of attach in the T menu.
 - **An installed `WeaponFlashlight` attach gives no light**: `FlashlightPrototypes.cfg` `WeaponFlashlightTest` is
