@@ -61,6 +61,37 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
 - Check attach-mesh sockets against the geometry before trusting them: side variants rotated from a top mesh can keep
   the top variant's socket (measured with `ProceduralMeshLibrary.get_section_from_static_mesh` front-face vertices).
 
+## Weapon parts and variant weapons (kit cfgs + retail exe, 2026-12-13)
+- **The first-person weapon is drawn from static mesh parts on the skeleton's bones**: `WeaponStaticMeshParts`
+  (`MeshPath` + `SocketName`, optional `Materials` per slot) in the weapon's general setup. The weapon skeletal
+  meshes carry one placeholder material (`SK_AK74`: `M_Dummy`). Most weapons have the whole body in one part
+  (`SM_wpn_ak74_SM_offset` on `jnt_offset`); moving parts (bolt, bullet, magazine catch) are separate parts on their
+  bones, which is why a foreign montage that keys those bones shows a cartridge through the body.
+- **A separate weapon SID can swap body parts by cfg alone; vanilla does it.** Unique weapons are a
+  `WeaponPrototypes` entry with `refkey` = the base weapon plus their own general setup (`GunArevPrecise_AR` →
+  `GunArevPrecise_AR_GS` lists `SM_Wpn_Arev_Handguard_02` / `_Stock_02` instead of `_01`; Arev has handguard and
+  stock as separate parts). Arrays in a variant setup use `{bskipref}` to replace, not merge. A
+  `CompatibleAttachments` entry can give an attach a weapon-specific mesh (`MeshPrototypeSID`, AK74 Phantom
+  magazine). Body parts have material sections (Kharod `_removable`, SKP `Body` / `PolymerBody`), so a variant could
+  hide one with a material override (untested). `MeshPrototypes` can override skeletal mesh materials too.
+- **Upgrades cannot change static parts or meshes.** Upgrade fields: `AttachPrototypeSIDs` (several attaches per
+  upgrade), `RequiredUpgradePrototypeSIDs`, `BlockingUpgradePrototypeSIDs`, `InterchangeableUpgradePrototypeSIDs`
+  (options of one category), `RequiredItemPrototypeSIDs`, `EffectPrototypeSIDs`. Items take `PreinstalledUpgrades`.
+  A `CompatibleAttachments` entry takes `RequiredUpgradeIDs` (247 vanilla uses: SKP scopes need the rail upgrade)
+  and `BlockingUpgradeIDs` (no vanilla use). No vanilla setup lists one attach twice. The technician screen can
+  remove an upgrade (`IA_UI_Upgrades_Remove`).
+- **A mod cannot read or copy an item's own state.** The retail exe's name table has no reflected property for item
+  durability, installed upgrades or installed attaches, only UI ones (`DurabilityPercent`,
+  `ItemContainerData.durability_percent`); item instances are not UObjects with such fields. UE4SS Lua therefore
+  cannot read them; UE4SS C++ only after reverse engineering the native inventory. Quest nodes are SID-only
+  (`cfg-reference.md` § item nodes). So replacing a weapon with another SID always resets condition, upgrades and
+  attaches unless the mod rebuilds them from what it tracked itself.
+- The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
+  editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
+- Quest condition types (retail exe, 47): no weapon-durability or installed-upgrade condition exists
+  (`ItemInInventory`, `ItemInContainer`, `EquipmentInHands`, `ArmorState`, `IsWeaponJammed` are the item ones).
+  Event types include `OnUpgradeInstall`, `OnGetCompatibleAttachment`, `OnPlayerGetItem`, `OnPlayerLostItem`.
+
 ## Player (`PC`, `/Script/Stalker2.PC`; runtime class `BP_Stalker2Character_C`)
 - Class members from line ~5141. Useful BP surface: `can_use_inventory`, `contextual_action` / `bInContextualAction`
   (BP-writable, but writing it changes nothing by itself), `is_interaction_in_progress`, `is_using_pda`,
