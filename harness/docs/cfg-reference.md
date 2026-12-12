@@ -20,6 +20,12 @@ Before any binary digging on "the game ignores my cfg", diff the mod's cfg again
 | `Key : removenode` | nothing | node deleted |
 
 - Keys can differ from SIDs (vanilla `CorpusMedlak` has `SID = CorpMedlak`). Match the key.
+- **Never key a new entry with a numeric index** (`[10021] : struct.begin`) in a list whose vanilla keys are
+  indices (`MeshPrototypes.cfg` runs `[0]`..`[620]` plus named keys). Seven new MeshPrototypes keyed
+  `[10021]`..`[10027]` made every save in an NPC-heavy place (Garbage, Zalissya) hang on the loading screen: the
+  load ran at ~2 fps from NPC init on and never finished, with no error in any log; a new game and NPC-light saves
+  were fine. Keying the same entries by their SID fixed it (2026-12). Numeric `{bpatch}` keys that already exist
+  in vanilla are fine. Unique IDs were not the problem (none collided).
 - A plain (non-bpatch) replacement must re-inherit what it drops, e.g.
   `CorpusMedlak : struct.begin {refurl=@BaseGame/ObjPrototypes/QuestObjPrototypes.cfg;refkey=CorpusMedlak}` plus the
   changed fields. Whether a self-`refkey` resolves against the pre-replacement node is not verified.
