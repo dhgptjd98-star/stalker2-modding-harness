@@ -20,6 +20,9 @@ ZST (`BP_ZoneWatchSubsystem.OnTick`), ImmersiveDialogue 2.1 (`Runtime/BP_ImmDlgS
 6. Get the pawn with `Get Player Pawn` → `Cast To PC` (the native player class; `BP_Stalker2Character_C` at runtime).
 
 ## Rules of thumb
+- Test subsystem-driven features in the game, not in PIE. In a PIE session on a mod test map (2026-12-13) the
+  subsystem's actors did not exist at all (`GetAllActorsOfClass` found none, MPC values it writes stayed 0), while
+  the same build worked in the game. A PIE run that seems to work only proves the PIE path.
 - Only the subsystem data asset (and any unavoidable overrides) goes in the override pak; everything else is
   NewContent.
 - Never scan all objects per tick (`ForEachUObject` / `GetAllActorsOfClass` every frame stalls the game thread; a
