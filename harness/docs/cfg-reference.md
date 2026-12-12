@@ -149,6 +149,13 @@ Before any binary digging on "the game ignores my cfg", diff the mod's cfg again
 - Ending quests: `XEndQuestBySID` from a `ConsoleCommand` inside the quest did not end it; vanilla `End` does.
   `XResetQuestBySID` alone restarts a quest (adding `XStartQuestBySID` started it twice).
 - `ItemRemove` on an item the player lacks does not fail the chain.
+- Item nodes work by SID only (kit cfgs, 2026-12-13): `ItemAdd` has `ItemSID`, `ItemsCount`, `AddToPlayerStash` and
+  nothing for condition, upgrades or attaches; `ItemRemove` has `ItemSID`, `ItemsCount`, no instance choice.
+  `SetDurabilityParam` sets the equipped pistol / primary / secondary to a fixed percent (no copy from another item).
+  So "swap weapon A for weapon B" by quest node gives a fresh B and, with two A's, may take either.
+- `OnUpgradeInstallEvent` (`EventType = EQuestEventType::OnUpgradeInstall`, `UpgradePrototypeSID = <upgrade>`) fires
+  when the player has a technician install that upgrade (vanilla `E08_MQ03`); it names the upgrade, not the item.
+  A mod can hang any chain on a technician upgrade this way (`Repeatable` for more than once).
 - Rank: `SetCharacterParam` with `Params [0] { ModifiedCharacterParam = EModifiedCharacterParam::Rank,
   ChangeValueMode = EChangeValueMode::Set, Rank = ERank::Experienced }` (vanilla `E05_MQ02`).
 - Relationships: `ChangeRelationships` with `UsePreset = true`, `RelationshipValue` 0 = enemies, 2 = neutral,
