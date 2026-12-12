@@ -313,3 +313,8 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `IA_ChangeScopeZoom` (`/Game/_Stalker_2/data/input/InputActions/`), `UChangeScopeZoomIPU`, `NewZoomIndex`, but no
   vanilla IMC maps `IA_ChangeScopeZoom` (only binocular / PDA-map zoom keys are bound). A mod's own IMC can map it;
   untested whether the native unit then steps the index (kit survey 2026-12-10).
+- **Scope magnification is a camera-FOV effect, not a lens render**: each scope attach carries a permanent
+  `EEffectType::AimingFOV` effect (`AimingFOVX2Effect` -43 %, X3 -51 %, X4 -60 %, X8 -70 %, `EffectPrototypes.cfg`)
+  applied while aiming; the weapon keeps its own aiming FOV curve, so the lens and reticle do not grow. The exe
+  names a native input-config property `IA_ChangeScopeZoom` and the handler `UChangeScopeZoomIPU`;
+  `IA_ChangeScopeZoom` is Axis1D without triggers (2026-12-13).
