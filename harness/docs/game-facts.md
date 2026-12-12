@@ -26,6 +26,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `PlankScope` (`RailTemplate`). Vanilla preinstalled hidden rails borrow a slot too (GP37 `G37_BottomRail` sits in
   `Flashlight`). So a mod's permanent rail in `Lasersight` vanished when a laser went on (Extended Weapon
   Customization, tester-verified 2026-12-12).
+- **There are exactly eight slots, and a mod cannot add one**: the retail exe (game 2.0.x, 2026-12-13) reflects only
+  `None`, `Scope`, `Barrel`, `Magazine`, `Handguard`, `Lasersight`, `Flashlight`, `PlankScope` (plus the `GetCount`
+  sentinel), the same set vanilla `AttachPrototypes.cfg` uses. A new weapon gets the same eight, so
+  furniture swaps (handguard, grip, stock) as attaches compete with removable attaches for the free ones.
 - **`EAttachSlot::None` cannot hold a permanent attach**: it stayed installed until any other attach was
   detached, then was gone for good, also after save/load (tester-verified 2026-12-12).
 - **Extra rails that must survive every attach/detach**: put them in a slot no removable attach on that weapon uses
