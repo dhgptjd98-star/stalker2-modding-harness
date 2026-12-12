@@ -66,7 +66,11 @@ conflict with every other mod shipping that asset, and whichever loses loses *al
 - **OXA** (Nexus 939): bpatches `WeaponReloadTimePerAttachment` and more for many weapons, adds ~27 weapons with their
   own arrays, `ReloadTime_Minus*` effects on magazines, and **overrides 38 vanilla `AnimCollection_fp_*`** (the
   player's per-weapon animation collections). Never override those; per-weapon cfg presets would fight OXA and miss
-  its weapons.
+  its weapons. Its weapon conversion (3.0.9, `WBP_Upgrade` read with `zen_kismet.py`, 2026-12-13): one weapon SID per
+  part combination; the widget builds console lines and runs them with `ExecuteConsoleCommand`:
+  `XStartQuestNodeBySID OXARemove_<weapon>` (a quest node that removes the old item) then
+  `XCreateItemInInventoryByID <new weapon> 0 1 1` (also for released part items `OXAPart_*`). The new item is a fresh
+  one: installed attaches and upgrades do not carry over on their own.
 - **modular 7.62x39 assault rifle / KPYK** (Nexus 1907, 2.0.8, pak only): its working weapon light is a Blueprint, not
   the native `WeaponFlashlight` attach (which shows only a message; `game-facts.md` § Weapon attachments). The item
   `Zenitco_Flash` is a **laser** (`Slot = Lasersight`, vanilla laser VFX) with a Surefire X400 mesh. Two

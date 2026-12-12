@@ -30,6 +30,14 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `None`, `Scope`, `Barrel`, `Magazine`, `Handguard`, `Lasersight`, `Flashlight`, `PlankScope` (plus the `GetCount`
   sentinel), the same set vanilla `AttachPrototypes.cfg` uses. A new weapon gets the same eight, so
   furniture swaps (handguard, grip, stock) as attaches compete with removable attaches for the free ones.
+- **Vanilla already swaps weapon furniture by upgrade (M860)**: the M860 base mesh has no pump; the pump is the
+  preinstalled hidden permanent attach `M860LongGrip` (`Handguard`). The upgrade `GunM860_Upgrade_Attachment_Mag`
+  installs `M860ShortGrip` (same slot, evicts the long one), `GunM860_MagLarge` and the body piece `MagFedM860`
+  (`Flashlight` slot, `AdditionalRestoreSlots = Barrel`). So "base mesh without the part + part as a permanent attach
+  + upgrade that swaps it" is a vanilla pattern, and the weapon item (condition, other upgrades) is kept.
+  `HideOnAttachPrototypeIDInstalled` on an attach hides that attach while one of the listed attaches is installed
+  (muzzle brakes under silencers, grips under launchers); it hides attaches only, never part of the weapon mesh
+  (kit cfgs, 2026-12-13).
 - **`EAttachSlot::None` cannot hold a permanent attach**: it stayed installed until any other attach was
   detached, then was gone for good, also after save/load (tester-verified 2026-12-12).
 - **Extra rails that must survive every attach/detach**: put them in a slot no removable attach on that weapon uses
