@@ -41,6 +41,10 @@ Before any binary digging on "the game ignores my cfg", diff the mod's cfg again
   patch file's own folder: from `ItemPrototypes/DetectorPrototypes/DetectorPrototypes_patch_<Mod>.cfg`,
   `{refurl=../ItemPrototypes.cfg}` reaches `GameData/ItemPrototypes.cfg` (copy vanilla's value verbatim; no extra
   `../`) (verified in game 2026-10).
+- **`refkey` names the top-level key, not the `SID` field.** Many vanilla lists are keyed by index: MeshPrototypes
+  `G37_SideRails` is `[610] : struct.begin` with `SID = G37_SideRails`, so `refkey=G37_SideRails` resolves to
+  nothing and the new entry silently has no mesh (tester saw no model, 2026-12-12). Inherit the key
+  (`refkey=[610]`) or, for a new mesh, the template vanilla entries use (`refkey=[0]`).
 - **Cross-mount `refurl` needs `@Mount/`.** Config trees are mounted by name: `BaseGame` (`GameLite/GameData`),
   `GameSettings`, and one per mod named after the `ConfigPathName` in its GameFeatureData (the mod's name). A relative
   `refurl` resolves only inside its own mount, so from `GameLite/ModGameData/<Mod>/EffectPrototypes/X.cfg`,

@@ -20,6 +20,21 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `EActionType::InstallAttach`, `DetachAllAttachByDirection`, `UninstallAttach`. `ActionType.INSTALL_ATTACH` is visible
   to Blueprint only as an enum (`PC.is_action_active`, action notifies); nothing reflected starts it. Calling it
   needs native code (UE4SS C++ / ASI) located by reverse engineering (`reverse-engineering.md`).
+- **One attach per `EAttachSlot`, and a permanent one is lost when evicted.** Installing into an occupied slot
+  pushes the occupant out; a `bPermanent` occupant is destroyed, not returned. Templates set the slot: lasers
+  `Lasersight` (`LaserTemplate`), lights `Flashlight`, grips `Handguard`, scopes and iron sights `Scope`, rails
+  `PlankScope` (`RailTemplate`). Vanilla preinstalled hidden rails borrow a slot too (GP37 `G37_BottomRail` sits in
+  `Flashlight`). So a mod's permanent rail in `Lasersight` vanished when a laser went on (Extended Weapon
+  Customization, tester-verified 2026-12-12).
+- **`EAttachSlot::None` cannot hold a permanent attach**: it stayed installed until any other attach was
+  detached, then was gone for good, also after save/load (tester-verified 2026-12-12).
+- **Extra rails that must survive every attach/detach**: put them in a slot no removable attach on that weapon uses
+  (`PlankScope` on the GP37), as one permanent attach whose `CompatibleAttachments` entry draws the other rail
+  pieces through `AdditionalMeshes`. Two permanent attaches in that slot (e.g. a top rail upgrade and a separate
+  front rail upgrade) evict each other; make the top rail upgrade install a combined top + side + bottom attach
+  instead, and preinstall the side/bottom one (tester-verified 2026-12-12).
+- `PreinstalledAttachmentsItemPrototypeSIDs` apply only when the weapon item is created; weapons already in a save
+  keep their old preinstalled attaches (spawn a new one to test).
 - A weapon that already uses all four directions (AR416: scope, silencer, magazines, grip/GL) has no free direction
   for an extra kind of attach in the T menu.
 - **An installed `WeaponFlashlight` attach gives no light**: `FlashlightPrototypes.cfg` `WeaponFlashlightTest` is
