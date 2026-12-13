@@ -64,6 +64,15 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   starts inside the attach mesh with shadows on is swallowed by the mesh; keep the socket in front of the lens.
 - Check attach-mesh sockets against the geometry before trusting them: side variants rotated from a top mesh can keep
   the top variant's socket (measured with `ProceduralMeshLibrary.get_section_from_static_mesh` front-face vertices).
+- **Scope cutout and zoom (EWC LPVO, in game 2026-12-14)**: the lens view of a magnified scope needs both the mesh
+  socket `OpticCutoutSocket` (dot-sight meshes have only `AimSocket`) and `Scope.AimingCutoutRadius` > 0 (vanilla
+  120-200, threshold 0.3). Radius 0 hides the whole gun while aiming (only the reticle shows); no socket shows the gun
+  but an opaque lens with no reticle. The screen-edge darkening of magnified scopes came from the
+  `Scope.AimingEffects` post-process (`X4AimingBlurPPEffect`, X2/X3/X8 likewise); `[0] = ColimAimingDoFPPEffect` (the
+  dot sight's) removes it. `ZoomCoefficients` steps with `IA_ChangeScopeZoom` only play the change sound, the view
+  never changes; the aiming zoom is the player effect from `EffectPrototypeSIDs` (`AimingFOVX2..X8Effect`, -43/-51/
+  -60/-70 %, dot sights have none), and `XApplyEffectOnPlayer` / `XRemoveEffectFromPlayer` of such an effect from a
+  Blueprint changes it live while aiming (variable zoom).
 
 ## Weapon parts and variant weapons (kit cfgs + retail exe, 2026-12-13)
 - **The first-person weapon is drawn from static mesh parts on the skeleton's bones**: `WeaponStaticMeshParts`
@@ -92,6 +101,9 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   attaches unless the mod rebuilds them from what it tracked itself.
 - The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
   editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
+  **Not in the main menu**: it has a player controller and a pawn, but `XRemoveEffectFromPlayer` there crashed the
+  game (null read, 3 of 3 starts, EWC 2026-12-14). Gate X-commands on something only a real player has (an item in
+  hand), not on a valid pawn.
 - Quest condition types (retail exe, 47): no weapon-durability or installed-upgrade condition exists
   (`ItemInInventory`, `ItemInContainer`, `EquipmentInHands`, `ArmorState`, `IsWeaponJammed` are the item ones).
   Event types include `OnUpgradeInstall`, `OnGetCompatibleAttachment`, `OnPlayerGetItem`, `OnPlayerLostItem`.
