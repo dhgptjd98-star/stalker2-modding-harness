@@ -128,6 +128,10 @@ generators in the mod's `zonekit/tools/gen_*.py`; lift reusable node builders in
   `unreal.find_object(None, "/Script/<Module>.<NodeClass>")`.
 - Calls of interface functions on an object (e.g. `EnhancedInputSubsystemInterface.AddMappingContext` on the
   `K2Node_GetSubsystemFromPC` result, `CustomClass=` the subsystem class) are `K2Node_Message`, `self` typed `Object`.
+  `EnhancedInputSubsystemInterface.HasMappingContext` is **not pure** despite being a query: pasted without exec pins
+  it is pruned ("Exec pin is not connected") and reads false. Put it in the chain and keep the result in a variable.
+- Is the player aiming? The game adds `IMC_Aiming` while aiming (`InputMappingContextPrototypes.cfg`, priority Low;
+  it maps LeftAlt → `IA_OffsetAiming`, canted aim): poll `HasMappingContext(IMC_Aiming)` from a ticking actor.
 - In a `ModWorldSubsystem` Blueprint, `K2Node_SpawnActorFromClass` has no `WorldContextObject` pin (pasting one fails
   the compile: "In use pin ... no longer exists"); its `SetTickEnabled` parameter is `bIsEnabled`.
 - **Adding a float variable from editor Python**: `BlueprintEditorLibrary.get_basic_type_by_name("float")` (and
