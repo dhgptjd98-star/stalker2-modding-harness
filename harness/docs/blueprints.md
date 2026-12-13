@@ -157,10 +157,10 @@ generators in the mod's `zonekit/tools/gen_*.py`; lift reusable node builders in
   `AsInteractable Item Container`, `AsDead Body` (a misspelled pin silently drops its links).
 - From Git Bash, `ue_exec.py --arg ASSET=/Mod/...` gets its path rewritten to `C:/Program Files/Git/Mod/...` (MSYS
   path conversion): run it from PowerShell or with `MSYS_NO_PATHCONV=1`.
-- `ue_exec.py`: UE's remote execution treats a command as a FILE path when its text contains `<something>.py`
-  early (e.g. a docstring saying "run with ue_exec.py ..."): "Could not load Python file". Keep `.py` names out of
-  the first lines of scripts sent with it. A script that raises leaves its previous output file in place: delete the
-  output before the run, or you read stale results.
+- `ue_exec.py` writes the code (prelude + script) to a temp `.py` and sends that path. Sending the text itself made
+  UE's remote execution parse it as a FILE path whenever `<something>.py` came early (a usage comment such as
+  "ue_exec.py --arg x=1"): "Could not load Python file" or the script cut off there (fixed 2026-12-14). A script
+  that raises leaves its previous output file in place: delete the output before the run, or you read stale results.
 - `UUserWidget::GetWidgetFromName` is not Blueprint-callable in 5.5; native widget members bound with BindWidget are
   usually not BP-visible either. Find a child widget by `GetAllWidgetsOfClass(<its class>, TopLevelOnly=false)` +
   `GetPathName` contains `<Parent>.WidgetTree.<Child>` (once, on an edge).

@@ -42,7 +42,19 @@ def main():
         r.stop()
         sys.exit(2)
     r.open_command_connection(r.remote_nodes[0]["node_id"])
-    res = r.run_command(code, exec_mode=re_.MODE_EXEC_FILE, raise_on_failure=False)
+    # Send a temp file path, not the code: in "execute file" mode the editor parses the text itself as
+    # "<file>.py <args>" when it can, so a script whose first line has ".py" followed by a space (a usage comment
+    # such as "ue_exec.py --arg x=1") was cut there and failed. A path has no such ambiguity.
+    import tempfile
+    fd, tmp = tempfile.mkstemp(suffix=".py", prefix="ue_exec_")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(code)
+    try:
+        path = tmp.replace("\\", "/")
+        res = r.run_command('"%s"' % path if " " in path else path, exec_mode=re_.MODE_EXEC_FILE, raise_on_failure=False)
+    finally:
+        try: os.remove(tmp)
+        except OSError: pass
     for o in res.get("output", []):
         print(f"[{o['type']}] {o['output']}")
     ok = res.get("success", False)
