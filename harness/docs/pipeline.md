@@ -72,7 +72,10 @@ loaded by a path string or a soft class path have no referencers, so check those
 `powershell -File harness\tools\cook_and_install.ps1 [-Mod X] [-Suffix N]`: RunUAT `GSCCookMod` with
 `-UnrealExe=<kit>\Stalker2\Binaries\Win64\Stalker2ModEditor-Win64-Shipping-Cmd.exe` (required; without it UAT looks
 for a stock `UnrealEditor-Cmd.exe`), `-TargetPlatform=Win64 -nocompile -nocompileuat`. 5-6 minutes; the editor may
-stay open; wait ~10 s after the tester's save. Output under
+stay open; wait ~10 s after the tester's save. **Don't start the cook while the editor is starting up**: both write
+`%LOCALAPPDATA%\Stalker2\Intermediate\CachedAssetRegistry_*.bin`, and the commandlet then ends with "Failed to open
+file for write ... CachedAssetRegistry_N.bin.tmp" (4 errors, `Error_UnknownCookFailure`, 2026-12-13); rerun once
+the editor is up. Output under
 `<kit>\Stalker2\SavedMods\Staged\<Mod>\Windows\{OverrideContent,NewContent}\Windows\Stalker2\Mods\<Mod>\Content\Paks\Windows\`.
 Then it waits for the game to exit and runs `install_paktest.ps1`.
 UAT runs **one instance per machine**: a second cook or `CreatePlainMod` fails at once ("A conflicting instance of
