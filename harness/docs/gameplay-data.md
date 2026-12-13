@@ -117,6 +117,12 @@ under `FreeStalkers`), special factions (`ArenaEnemy`, `ArenaFriend`, bosses), a
 - Optional per-entry `MeshPrototypeSID` replaces the attach item's own mesh **on that weapon only** (47 vanilla uses,
   e.g. Zubr `HP_Laser_1` -> `HP_Laser_1_Left`, silencer variants per pistol). Use it when an attachment's model
   clashes with one weapon's shape instead of making a weapon-specific item.
+- Inventory / upgrade icons are layered 2D, not rendered: the weapon's own sprite + one `WeaponSpecificIcon` per
+  installed attach, drawn at `IconPosX/Y` (pixels on the weapon sprite). Vanilla draws a sprite per weapon x
+  attachment (569 of 570 base-file entries set one, at that weapon's scale and angle), so the work grows with
+  weapons x attachments, not with combinations. A variant SID with other furniture needs its own weapon sprite.
+  GSC rendered them on `/Game/_Stalker_2/maps/Test_Maps/IconRender/IconRender_TestMap` (only its
+  `SpawnActorPrototypes/IconRender_TestMap` placeholders ship in the kit, not the map).
 - Add entries to another weapon with a `{bpatch}` on its `CompatibleAttachments` and new unique indices.
 
 ## Lairs (A-Life spawn points)
