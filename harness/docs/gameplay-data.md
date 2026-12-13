@@ -121,6 +121,11 @@ under `FreeStalkers`), special factions (`ArenaEnemy`, `ArenaFriend`, bosses), a
   installed attach, drawn at `IconPosX/Y` (pixels on the weapon sprite). Vanilla draws a sprite per weapon x
   attachment (569 of 570 base-file entries set one, at that weapon's scale and angle), so the work grows with
   weapons x attachments, not with combinations. A variant SID with other furniture needs its own weapon sprite.
+  Vanilla weapon sprites are full-canvas 648x258 PNG-style renders (transparent background, soft studio light, no
+  outline, exact side view), the part drawn where it sits on the body, so most entries use `IconPosX/Y = 0`. Each
+  has a 1940x800 twin named `<name>_upgrade` (494 of 993 sprites; presumably the upgrade screen's large view, found by
+  name, untested). A standalone attach-item icon (256x128, angled) used as `WeaponSpecificIcon` shows at the wrong
+  scale and angle. The kit's Python reports these textures as 32x32 (`blueprint_get_size_x`); the PNG export is full size.
   GSC rendered them on `/Game/_Stalker_2/maps/Test_Maps/IconRender/IconRender_TestMap` (only its
   `SpawnActorPrototypes/IconRender_TestMap` placeholders ship in the kit, not the map).
 - Add entries to another weapon with a `{bpatch}` on its `CompatibleAttachments` and new unique indices.
