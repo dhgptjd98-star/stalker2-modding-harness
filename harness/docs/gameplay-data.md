@@ -128,6 +128,22 @@ under `FreeStalkers`), special factions (`ArenaEnemy`, `ArenaFriend`, bosses), a
   scale and angle. The kit's Python reports these textures as 32x32 (`blueprint_get_size_x`); the PNG export is full size.
   GSC rendered them on `/Game/_Stalker_2/maps/Test_Maps/IconRender/IconRender_TestMap` (only its
   `SpawnActorPrototypes/IconRender_TestMap` placeholders ship in the kit, not the map).
+- Rendering such sprites in the kit editor (SceneCapture2D, orthographic, from editor Python) works; traps verified
+  2026-12-13:
+  - Weapon textures are virtual textures (`Diffuse_VT`, `RMAE_VT`, `Normal_VT` on `M_PBR_FOV`). A `ue_exec.py` call
+    blocks the game thread, so mips requested inside it never arrive: the first capture is low-res (no engravings).
+    Load the meshes and set `r.TextureStreaming 0` + `r.Streaming.FullyLoadUsedTextures 1` in one call, let the
+    editor tick a few seconds, then capture in later calls (or capture twice with a pause between).
+  - The editor world's `MPC_Environment` defaults to winter (`MW_Winter 1`), `MW_Wetness 0.5` and rain drops/drips on,
+    and `MPC_FOV IsFOVEnabled 1`; set them off with `MaterialLibrary.set_scalar_parameter_value` for the shots and
+    restore after (their visible effect on a capture was not isolated).
+  - Specular from fill lights that surround the gun (an "ambient ring" of directional lights, used because a
+    SkyLight adds nothing to a SceneCapture here) shows as white blotches on worn metal and light plastic. Keep
+    specular on the key/fill only and set it to 0 on the ring.
+  - Weapon GS `WeaponStaticMeshParts` include loose rounds on bullet sockets; they float outside the gun in the ref
+    pose and spoil a bounding-box fit, so skip them.
+  - Spawned `StaticMeshActor`s are Static mobility and won't attach to a socket until set Movable; `unreal.Rotator`
+    positional args are (roll, pitch, yaw), so pass keywords.
 - Add entries to another weapon with a `{bpatch}` on its `CompatibleAttachments` and new unique indices.
 
 ## Lairs (A-Life spawn points)
