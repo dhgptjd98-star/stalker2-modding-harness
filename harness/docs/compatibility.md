@@ -80,6 +80,13 @@ conflict with every other mod shipping that asset, and whichever loses loses *al
   one SpotLight using vanilla IES `/Game/light/textures/IES/T_17_50_65`) and `AttachToComponent` at `LaserSocket`;
   destroy it when the mesh is gone. No input names in the graph, so the light is on whenever the item is installed.
   Overrides cfgs as whole files under `GameData/` (`AttachPrototypes/*.cfg`, `WeaponGeneralSetupPrototypes_KPYK.cfg`...).
+- **PP Live Upgrade System** (PulledP0rk, Steam Workshop 3840556483, beta, pak only, read from its page 2026-12-13):
+  a live 3D weapon on the technician / PDA upgrade screen in place of the 2D sprite. **Overrides `W_LayeredImage`,
+  `W_AmmoPanel` and `W_EquipmentSlotNew`.** Per the author, a studio box about 300 m above the player is captured to
+  the panel (SceneCapture-style; users report heavy GPU load). It can't reach the item instance, so it rebuilds the gun
+  from parts: stock weapons directly, modded weapons only after being held once (cache file `PPLUS_ViewCache` outside
+  the saves). Copies of the same SID share one view. The author is building an EFT-style workbench on top of
+  "PPWF" (their parts framework).
 - **grEdit Ballistics**: recoil/dispersion bpatches in the weapon file; **Better Stamina** patches Player
   `StaminaPerAction.Sprint`; **PIR** patches Player vitals and sleep-mechanic effects. All patch-file mods: only the
   same field collides.
