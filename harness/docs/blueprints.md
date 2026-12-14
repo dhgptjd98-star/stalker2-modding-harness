@@ -218,6 +218,12 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   tester pastes it into the empty Hierarchy (the first block, e.g. a Canvas Panel, becomes the root). Add
   `bIsVariable=True` to widgets another Blueprint reads (TextBlocks default to false, Sliders to true); read them
   with a variable get whose MemberParent is the widget class. Example: ImmersiveLooting `zonekit/tools/dev_panel.py`.
+- Hand-written paste text (declarations + definitions with `Slots(i)` / `Parent` / `Content`, the asset-export
+  layout) is NOT that format: the paste creates every widget, flat under the canvas, with all properties and
+  nesting dropped. Recovery without another paste: once the WBP has a root, editor Python reaches each widget by path
+  (`find_object(None, "<pkg>.<WBP>:WidgetTree.<Name>")`), and `clear_children`, `add_child_to_canvas` /
+  `_vertical_box` / `_horizontal_box`, `add_child`, `set_content` and the slot `set_*` calls rebuild the tree; then
+  `compile_blueprint` + `save_asset`. `is_variable` is not reachable from Python; variables the paste flagged stay.
 - Stalker 2's `PC` class is the player CHARACTER: `IsInputKeyDown`, `CreateWidget`'s Owning Player, input modes and
   `bShowMouseCursor` need `GetPlayerController(0)` (PlayerController), not a `PC` reference.
 
