@@ -93,6 +93,22 @@ conflict with every other mod shipping that asset, and whichever loses loses *al
   socket / transform strings, `ApplyLoadout`) kept in a SaveGame (`PPLUS_ViewCache`), taken while the gun is held. So it
   is per SID, not per item, like any BP mod (`game-facts.md` § Player). A mod that moves attach meshes on the held gun
   may show up in its view if the snapshot is taken after the move (untested).
+- **How far published mods go with UE4SS** (read from their files, 2026-12-15). Useful when deciding kit-only vs
+  UE4SS:
+  - **PDA3D**: kit only, no UE4SS. A `ModWorldSubsystem` host (`runtime-host.md`), `BP_PDA3D_Panel`, render targets
+    for the map and a water/rain glass sim, its own arm montages and an IMC; overrides no game asset. Rendering and
+    animation APIs are all open to Blueprint, so it is a lot of work but no locked door.
+  - **TacticalDropReload**: no pak; ~2,100 lines of UE4SS Lua (key bind, montage play rate, `AnimNotify` hook,
+    physics magazine actors) plus an 11 KB UE4SS C++ mod importing only `GetModuleHandle` / `VirtualProtect` (a small
+    byte patch of the exe). Names the held gun only by SID (`CppMediator.GetPlayerItemInHandsData().MainHandItemPrototypeID`).
+  - **Zone Runner ATV**: ~4,200 lines of UE4SS Lua driving a BP pak loaded by `BPModLoaderMod` from
+    `Content/Paks/LogicMods`, plus a Lua-loaded XAudio2 dll for its sounds. No item internals.
+  - **Magazines Rechambered**: the one that reaches per-item state. A 2.7 MB UE4SS C++ layer pattern-scans native
+    inventory functions (strings: `AttachItemToWeapon`, `CanAttach`, `ItemAlloc`, `CreateItemInContainer`,
+    `ItemProtoBySid`, trade moves, inventory UI), keeps rounds per magazine in the save ("the game's own per-mod save
+    data table", key `MagazinesRechambered.Store.v1`) and raises `MaxStackCount` at runtime; 600 KB of Lua for HUD
+    and animation; config paks named to load last; checks the game / OXA build at start. Per-item behaviour (e.g. a
+    socket per weapon instance) needs this level: native reverse engineering, redone per game build.
 - **grEdit Ballistics**: recoil/dispersion bpatches in the weapon file; **Better Stamina** patches Player
   `StaminaPerAction.Sprint`; **PIR** patches Player vitals and sleep-mechanic effects. All patch-file mods: only the
   same field collides.
