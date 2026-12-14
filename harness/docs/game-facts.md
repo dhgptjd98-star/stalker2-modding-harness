@@ -73,6 +73,15 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   never changes; the aiming zoom is the player effect from `EffectPrototypeSIDs` (`AimingFOVX2..X8Effect`, -43/-51/
   -60/-70 %, dot sights have none), and `XApplyEffectOnPlayer` / `XRemoveEffectFromPlayer` of such an effect from a
   Blueprint changes it live while aiming (variable zoom).
+- **Attachment selector (hold T), kit research 2026-12-14, not yet probed in game**: no Blueprint function installs
+  a given item on a weapon (`PC.install_requested_attach()` takes no arguments and installs what the native selector
+  requested; `PC.on_attach_install_default(AttachType)`). The selector widget is chosen by `AssetLibrary.cfg`
+  `SyncLoadAtStart.UIWidgetBlueprint.AttachSelectorClass` (`W_AttachSelector`, parent `AttachSelectorView`): native
+  code fills and installs, the widget only lays out 16 `W_AttachSelectorSlot_It3` slots (`AttachSelectorSlot`) and
+  sets `LeftSlots` / `RightSlots` / `UpSlots` / `DownSlots` in its graph. A restyle = own widget with that parent and
+  the same arrays, pointed to by that cfg entry (whether a patch of `AssetLibrary.cfg` applies is unverified).
+  Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
+  Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector`; `IMC_Inventory` T → detach all.
 
 ## Weapon parts and variant weapons (kit cfgs + retail exe, 2026-12-13)
 - **The first-person weapon is drawn from static mesh parts on the skeleton's bones**: `WeaponStaticMeshParts`
