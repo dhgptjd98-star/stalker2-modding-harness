@@ -247,6 +247,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `PC` but only a pawn override can implement them; mods poll `IsUsingPDA`. Every page pushes its own **Exclusive**
   context (`IMC_PDA_Map` ... `InputMappingContextPrototypes.cfg:59-228`), none with look or walk rows; close =
   `IA_UI_PDA_Close` (Esc / M / P / pad B).
+- **The upgrade screen is the PDA `UPGRADES` page, and it does not open in the field.** `PC.StartUsePDA(3)` with no
+  technician (UE4SS test, EWC 2026-12-14): `IsUsingPDA` true, a loading screen, no page, closed again after ~6 s.
+  `StartUsePDA(0)` (map) and `(1)` (journal) open normally through the same call. A field-upgrade mod needs another
+  route (the technician dialog sets up what that page needs).
 - Animation: `AnimCollection_fp_pda` -> player `MG_fp_pda` (MainActionSlot, 2.3 s: In 0-1.0, Idle loop 1.0-1.133, Out
   -1.967, OutFast -2.3) + device `MG_pda_fp` on `SK_pda` (`AnimBP_PDA`), posture `AnimBP_Player_TwoHandedItem` (as the
   backpack). `AnimNotify_UseHandItem` at 0.833 s opens the UI. No FOV / camera modifier: the device is simply held
