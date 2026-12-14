@@ -125,6 +125,11 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   Event types include `OnUpgradeInstall`, `OnGetCompatibleAttachment`, `OnPlayerGetItem`, `OnPlayerLostItem`.
 
 ## Player (`PC`, `/Script/Stalker2.PC`; runtime class `BP_Stalker2Character_C`)
+- No Blueprint getter gives the held weapon's item identity (2026-12-14, every reflected class searched for
+  item / weapon ID, UID, index, instance): `ItemUID` appears only in `CppMediator.MakeItemUID(int)`,
+  `Obj.SetWeapon(WeaponInHandItemUID)` and the event `Obj.OnBeforeUseItemBP(ItemUID)` (an override on the character
+  BP). The gun meshes are components of the pawn itself, not a weapon actor. So a per-weapon mod setting can key on
+  the gun model (its skeletal mesh asset), not on one weapon instance.
 - Class members from line ~5141. Useful BP surface: `can_use_inventory`, `contextual_action` / `bInContextualAction`
   (BP-writable, but writing it changes nothing by itself), `is_interaction_in_progress`, `is_using_pda`,
   `is_inspecting_artifact`, `start_use_pda(initial_page_type)`, `start_use_backpack()`, `consume_planned_item`,
