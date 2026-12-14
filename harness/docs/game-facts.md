@@ -228,6 +228,12 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
 - The dialogue skip hint `W_SkipHintView` has native show logic (`SkipHintView` base); the BP is layout + fade only.
 - Trading opens inside the dialogue (`IsInStaticDialog` stays true) and takes UI-only input.
 - No BP-exposed API opens the PDA / inventory views directly (nothing on UIManagerEx / ViewBase / CppMediator).
+- The mouse cursor is a **software cursor widget** (`/Game/.../UIRemaster/CommonWidgets/W_SoftwareCursor`, set
+  natively; `DefaultEngine.ini` `SoftwareCursors=()`). After a game menu such as the inventory closes, no widget is
+  registered for `Default`, so a mod widget that sets `bShowMouseCursor` shows nothing and the log repeats
+  `UGameViewportClient::MapCursor: Could not find cursor to map to 1` (1 = Default) every frame. Register it
+  yourself when you open: `CreateWidget(W_SoftwareCursor_C)` → `PlayerController.SetMouseCursorWidget(Default, it)`
+  (in-game result pending: Extended Weapon Customization 2026-12-14).
 
 ## PDA (ImmersivePDA research 2026-10-16; kit data + headless reads, not yet probed in game)
 - Open: `IA_OpenPDA` (P, pad Special Left; Tap + 1 s Hold triggers) and `IA_WorldMap` / `IA_Journal` / `IA_Note` in
