@@ -87,6 +87,12 @@ conflict with every other mod shipping that asset, and whichever loses loses *al
   from parts: stock weapons directly, modded weapons only after being held once (cache file `PPLUS_ViewCache` outside
   the saves). Copies of the same SID share one view. The author is building an EFT-style workbench on top of
   "PPWF" (their parts framework).
+  Read from the cooked paks (workshop copy, 2026-12-14): no way to open the upgrade screen elsewhere (it only restyles
+  the screen, the inventory equipment slot and the ammo HUD). `W_PPLUS_SlotAgent` names the gun from the icon texture
+  the slot shows (`TexSid`: texture → SID), `BP_PPLUS_UpgradeStudio` rebuilds it from a per-SID snapshot (`Snap`,
+  socket / transform strings, `ApplyLoadout`) kept in a SaveGame (`PPLUS_ViewCache`), taken while the gun is held. So it
+  is per SID, not per item, like any BP mod (`game-facts.md` § Player). A mod that moves attach meshes on the held gun
+  may show up in its view if the snapshot is taken after the move (untested).
 - **grEdit Ballistics**: recoil/dispersion bpatches in the weapon file; **Better Stamina** patches Player
   `StaminaPerAction.Sprint`; **PIR** patches Player vitals and sleep-mechanic effects. All patch-file mods: only the
   same field collides.
