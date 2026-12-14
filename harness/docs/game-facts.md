@@ -251,6 +251,13 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   technician (UE4SS test, EWC 2026-12-14): `IsUsingPDA` true, a loading screen, no page, closed again after ~6 s.
   `StartUsePDA(0)` (map) and `(1)` (journal) open normally through the same call. A field-upgrade mod needs another
   route (the technician dialog sets up what that page needs).
+- **Field upgrades by radio work (verified in game, EWC 2026-12-15).** A mod quest node of type `SetDialog` on a
+  vanilla technician's upgrade chain (e.g. `RookieVillage_Hub_multik_0_UpgradeTopic`, whose phrases carry
+  `EDialogAction::OpenUpgradeMenu`), `DialogMembers [0] = <technician's GUID from the hub's SetDialog node>`,
+  `TalkThroughRadio [0] = true`, `StartForcedDialog = true`, `OverrideDialogTopic = Forced`, `Repeatable = true`,
+  no launchers, started with `XStartQuestNodeBySID` far from the technician: the radio dialog opens, then the full
+  upgrade screen with that technician's stock. Needs no new text (vanilla phrases). A BP key can run the same
+  command through `ExecuteConsoleCommand`. The technician must exist in the world (story state).
 - Animation: `AnimCollection_fp_pda` -> player `MG_fp_pda` (MainActionSlot, 2.3 s: In 0-1.0, Idle loop 1.0-1.133, Out
   -1.967, OutFast -2.3) + device `MG_pda_fp` on `SK_pda` (`AnimBP_PDA`), posture `AnimBP_Player_TwoHandedItem` (as the
   backpack). `AnimNotify_UseHandItem` at 0.833 s opens the UI. No FOV / camera modifier: the device is simply held
