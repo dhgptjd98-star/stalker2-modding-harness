@@ -258,6 +258,12 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   no launchers, started with `XStartQuestNodeBySID` far from the technician: the radio dialog opens, then the full
   upgrade screen with that technician's stock. Needs no new text (vanilla phrases). A BP key can run the same
   command through `ExecuteConsoleCommand`. The technician must exist in the world (story state).
+  **Use your own one-phrase chain, not the vanilla one**: vanilla upgrade phrases end with `Terminate = false` and
+  return to the hub topic list on close; over the radio there is none, so a raw-SID line showed and controls stayed
+  locked (Esc did nothing). A mod `DialogChainPrototype` (`DialogMembers [0] DialogMemberName = <technician>`,
+  `IsPCDialogMember = false`) whose single phrase copies the vanilla upgrade phrase (same `TextToolPhraseSID`, both
+  `DialogActions` and `DialogAnswerActions` = `OpenUpgradeMenu`) with `NextDialogOptions [0] { NextDialogSID = ,
+  Terminate = true }` opens the screen and ends the dialog cleanly when it closes (verified 2026-12-15).
 - Animation: `AnimCollection_fp_pda` -> player `MG_fp_pda` (MainActionSlot, 2.3 s: In 0-1.0, Idle loop 1.0-1.133, Out
   -1.967, OutFast -2.3) + device `MG_pda_fp` on `SK_pda` (`AnimBP_PDA`), posture `AnimBP_Player_TwoHandedItem` (as the
   backpack). `AnimNotify_UseHandItem` at 0.833 s opens the UI. No FOV / camera modifier: the device is simply held
