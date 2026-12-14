@@ -34,6 +34,11 @@ Before any binary digging on "the game ignores my cfg", diff the mod's cfg again
 - Order of several patch files in one folder: not verified (a sort follows the scan; third-party `zz` prefixes
   assume alphabetical).
 
+- **A struct's `struct.end` glued to the next key on one line (`struct.endNextKey : struct.begin`) crashes the
+  game at boot** with `EXCEPTION_STACK_OVERFLOW` on a background worker right after the `LogParserNodePatching`
+  lines; the cook still reports OK (verified 2026-12-15, a generated `UpgradePrototypes` patch). Scan generated cfgs
+  for `struct\.(end|begin)\S` before cooking.
+
 ## Inheritance (`refkey` / `refurl`)
 - `refkey=<Key>` inherits from a struct in the **same file**. A new struct added by a patch counts as being in the
   patched file, so it can `refkey` any vanilla struct of that file without `refurl`.
