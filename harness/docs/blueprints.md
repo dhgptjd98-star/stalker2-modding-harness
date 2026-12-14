@@ -228,6 +228,10 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   `bShowMouseCursor` need `GetPlayerController(0)` (PlayerController), not a `PC` reference.
 
 ## Editor traps
+- Edge detection (`IsPressed AND NOT Prev`, then `Prev = IsPressed`): branch on the edge FIRST and set `Prev` after,
+  on both exits. A pure test runs again when the node that reads it executes, so setting `Prev` before the branch
+  makes the edge always false (Extended Weapon Customization 2026-12-14: panel buttons turned blue on press, never
+  acted).
 - A by-ref struct input (e.g. `SetVectorParameterValue.ParameterValue`, a `const FLinearColor&`) must be **connected**
   in paste text: a `DefaultValue` alone fails compile ("must have an input wired into it ... by ref params expect a
   valid input"). Feed it from a pure Make node (`KismetMathLibrary.MakeColor`).
