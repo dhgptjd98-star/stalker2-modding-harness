@@ -107,7 +107,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   upgrade), `RequiredUpgradePrototypeSIDs`, `BlockingUpgradePrototypeSIDs`, `InterchangeableUpgradePrototypeSIDs`
   (options of one category), `RequiredItemPrototypeSIDs`, `EffectPrototypeSIDs`. Items take `PreinstalledUpgrades`.
   A `CompatibleAttachments` entry takes `RequiredUpgradeIDs` (247 vanilla uses: SKP scopes need the rail upgrade)
-  and `BlockingUpgradeIDs` (no vanilla use). No vanilla setup lists one attach twice. The technician screen can
+  and `BlockingUpgradeIDs` (no vanilla use). No vanilla setup lists one attach twice, and a mod must not: one
+  attach listed three times (top entry blocked by two upgrades, two side entries each requiring one) could not be
+  attached at all with no upgrade installed (EWC 2026-12-15). A mod upgrade shows on the screen only once it is in
+  the technician's `Upgrades` list (`NPCPrototypes`, bpatch the next free index; `multik_0` inherits `Konder`). The technician screen can
   remove an upgrade (`IA_UI_Upgrades_Remove`).
 - **A mod cannot read or copy an item's own state.** The retail exe's name table has no reflected property for item
   durability, installed upgrades or installed attaches, only UI ones (`DurabilityPercent`,
