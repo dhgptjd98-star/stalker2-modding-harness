@@ -118,6 +118,11 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   cannot read them; UE4SS C++ only after reverse engineering the native inventory. Quest nodes are SID-only
   (`cfg-reference.md` § item nodes). So replacing a weapon with another SID always resets condition, upgrades and
   attaches unless the mod rebuilds them from what it tracked itself.
+  Not even *which* item is held is reachable from UE4SS Lua (probe, EWC 2026-12-15): on player weapon switches
+  `Obj:SetWeapon(WeaponInHandItemUID)`, `ChangeMainHandWeapon`, `AfterMainHandEquipChange_BP` and
+  `OnBeforeUseItem_BP` never fire (hooked, zero calls); the held-weapon mesh's owner is the character itself (no
+  weapon actor); no reflected property of the player character holds an item UID. Only the SID is readable
+  (`CppMediator.GetPlayerItemInHandsData`). Telling two guns of one SID apart needs UE4SS C++.
 - The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
   editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
   **Not in the main menu**: it has a player controller and a pawn, but `XRemoveEffectFromPlayer` there crashed the
