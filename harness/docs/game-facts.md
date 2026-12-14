@@ -82,6 +82,13 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   the same arrays, pointed to by that cfg entry (whether a patch of `AssetLibrary.cfg` applies is unverified).
   Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
   Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector`; `IMC_Inventory` T → detach all.
+  The four directions are the attach's `SortGroup` (vanilla Up scopes, Left silencers, Right magazines, Down
+  underbarrel; no other value is a direction) and each direction is **one choice**: selecting an attach there removes
+  the others of that direction even when their `Slot`s differ (EWC: laser picked → silencer and flashlight dropped,
+  tester 2026-12-14). The inventory installs by `Slot` and does not do this.
+  Reflected but not Blueprint-callable (reachable only from UE4SS Lua): `AttachSelectorSlot.SelectAndEquipAttach`,
+  `AttachSelectorView.DetachAllAttachByDirection`. The install/detach code itself (`InstallAttach`, `DetachAttach`,
+  `AttachItemFromScene` in the exe's strings) is not reflected, so not even UE4SS Lua can call or hook it.
 
 ## Weapon parts and variant weapons (kit cfgs + retail exe, 2026-12-13)
 - **The first-person weapon is drawn from static mesh parts on the skeleton's bones**: `WeaponStaticMeshParts`
