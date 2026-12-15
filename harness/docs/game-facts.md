@@ -112,6 +112,12 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   attached at all with no upgrade installed (EWC 2026-12-15). A mod upgrade shows on the screen only once it is in
   the technician's `Upgrades` list (`NPCPrototypes`, bpatch the next free index; `multik_0` inherits `Konder`). The technician screen can
   remove an upgrade (`IA_UI_Upgrades_Remove`).
+  **An upgrade installs every attach in its `AttachPrototypeSIDs`; the weapon entries' `RequiredUpgradeIDs` do not
+  filter the install** (EWC 2026-12-15, Buket: the vanilla rail upgrade listing [top rail, top+front bundle] put the
+  bundle on although its entry required a second upgrade not yet installed). So one upgrade cannot pick among
+  bundles by what else is installed. A second upgrade whose attaches share that `PlankScope` slot (entries
+  cross-blocked with `BlockingUpgradeIDs`) crashed the game on install with `EXCEPTION_STACK_OVERFLOW` (four frames
+  repeating). One upgrade = a fixed set of attaches; for combinations, make one upgrade per combination.
 - **A mod cannot read or copy an item's own state.** The retail exe's name table has no reflected property for item
   durability, installed upgrades or installed attaches, only UI ones (`DurabilityPercent`,
   `ItemContainerData.durability_percent`); item instances are not UObjects with such fields. UE4SS Lua therefore
