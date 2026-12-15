@@ -129,6 +129,12 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `OnBeforeUseItem_BP` never fire (hooked, zero calls); the held-weapon mesh's owner is the character itself (no
   weapon actor); no reflected property of the player character holds an item UID. Only the SID is readable
   (`CppMediator.GetPlayerItemInHandsData`). Telling two guns of one SID apart needs UE4SS C++.
+  What native code sees (plain C++ DLL reading the held item, EWC 2026-12-16; offsets are build-specific, see
+  `reverse-engineering.md`): each item has a 32-bit UID (`0x3000xxxx`) that **survives save and reload**;
+  installed upgrades and installed attaches are plain arrays of prototype **indices** on the item's data block,
+  next to its durability float. An attach keeps no state of its own once installed: the attach item's UID is gone
+  and the weapon stores only the index, with no per-item socket (the socket comes from the weapon setup entry).
+  So a native layer can key per-item data on the UID and could copy condition, upgrades and attaches across a SID swap.
 - The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
   editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
   **Not in the main menu**: it has a player controller and a pawn, but `XRemoveEffectFromPlayer` there crashed the
