@@ -75,20 +75,28 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   Blueprint changes it live while aiming (variable zoom).
 - **Attachment selector (hold T), kit research 2026-12-14, not yet probed in game**: no Blueprint function installs
   a given item on a weapon (`PC.install_requested_attach()` takes no arguments and installs what the native selector
-  requested; `PC.on_attach_install_default(AttachType)`). The selector widget is chosen by `AssetLibrary.cfg`
-  `SyncLoadAtStart.UIWidgetBlueprint.AttachSelectorClass` (`W_AttachSelector`, parent `AttachSelectorView`): native
-  code fills and installs, the widget only lays out 16 `W_AttachSelectorSlot_It3` slots (`AttachSelectorSlot`) and
-  sets `LeftSlots` / `RightSlots` / `UpSlots` / `DownSlots` in its graph. A restyle = own widget with that parent and
-  the same arrays, pointed to by that cfg entry (whether a patch of `AssetLibrary.cfg` applies is unverified).
+  requested; `PC.on_attach_install_default(AttachType)`). The widget is `W_AttachSelector`
+  (`/Game/GameLite/FPS_Game/UIRemaster/View/AttachSelector/`, parent `AttachSelectorView`): native code fills and
+  installs, the widget only lays out 16 `W_AttachSelectorSlot_It3` slots (`AttachSelectorSlot`) and sets
+  `LeftSlots` / `RightSlots` / `UpSlots` / `DownSlots` in PreConstruct; entry i of a direction goes to widget i of
+  that array, wherever it sits on screen. **The `AssetLibrary.cfg` key `AttachSelectorClass` is very likely not read**
+  (absent from the exe's strings, unlike `InventoryWidgetClass`; the class path is hardcoded; static, 2026-12-16), so
+  a restyle = override of that exact asset. The uncooked asset (and its slot and tip widgets) is in the kit's
+  `FullEditor-WindowsModEditor.pak`. Keep the widgets `SlotGridPanel`, `AttachSelectorTip`, `DetachSlot` and the four
+  arrays: native code binds them without null checks.
   Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
-  Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector`; `IMC_Inventory` T → detach all.
+  Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector` (mappable name `AttachSelector`, so players can
+  rebind it; also pad D-pad Up and an empty alt row); `IMC_Inventory` T → detach all.
   The four directions are the attach's `SortGroup` (vanilla Up scopes, Left silencers, Right magazines, Down
   underbarrel; no other value is a direction) and each direction is **one choice**: selecting an attach there removes
   the others of that direction even when their `Slot`s differ (EWC: laser picked → silencer and flashlight dropped,
   tester 2026-12-14). The inventory installs by `Slot` and does not do this.
   Reflected but not Blueprint-callable (reachable only from UE4SS Lua): `AttachSelectorSlot.SelectAndEquipAttach`,
   `AttachSelectorView.DetachAllAttachByDirection`. The install/detach code itself (`InstallAttach`, `DetachAttach`,
-  `AttachItemFromScene` in the exe's strings) is not reflected, so not even UE4SS Lua can call or hook it.
+  `AttachItemFromScene` in the exe's strings) is not reflected, so UE4SS Lua cannot call or hook it; a native DLL
+  can (static, unverified in game): the selector marks a requested install and uninstalls on the held weapon's item
+  data, then on close commits through a player request that queues the install (with its animation). Retail exe
+  174,769,104 bytes: set requested RVA 0x68E6B30, mark uninstall 0x68E5416, commit 0x6C78248.
 
 ## Weapon parts and variant weapons (kit cfgs + retail exe, 2026-12-13)
 - **The first-person weapon is drawn from static mesh parts on the skeleton's bones**: `WeaponStaticMeshParts`
@@ -142,10 +150,15 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   Equip and weapon switch rebuild all attaches; installing one attach builds only that one; detaching builds none;
   dropping rebuilds on the world copy with the same UID; NPC weapons use the same path. All calls run on the game
   thread. Replacing the socket argument in the spawn call (after checking `DoesSocketExist`, vtable +0x508) moves
-  the mesh for that item only, including its dropped copy, with no flicker. The inventory icon
-  (`WeaponSpecificIcon`) is chosen from the setup entry, not per item, so it does not follow. Retail exe
+  the mesh for that item only, including its dropped copy, with no flicker. Retail exe
   174,769,104 bytes: builder RVA 0x3CC353, spawn RVA 0x3CAEAC, setup parser 0xEC70C8, `FName(len, wchar*, find)`
   ctor 0x24AA9B6 (callable from the DLL).
+- **The weapon icon can follow too (EWC 2026-12-16, in game).** Every UI view draws a weapon as its 2D icon plus one
+  full-canvas overlay texture per installed attach (`WeaponSpecificIcon` of the setup entry, position baked in).
+  Three readers `void(widget, ItemEntry*)` resolve it synchronously: inventory family RVA 0x931F8C (grid and
+  tooltip), upgrade screen 0x6D29090, weapon wheel 0x6CA83F6. Swapping the entry's icon index (setup element +0xD4)
+  for another entry's during the call and restoring it after shows a per-item icon (confirmed inventory and
+  upgrade screen). SIDs, attach SIDs and icon paths are all indices into one string table (RVA 0xB1165F8).
 - The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
   editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
   **Not in the main menu**: it has a player controller and a pawn, but `XRemoveEffectFromPlayer` there crashed the
