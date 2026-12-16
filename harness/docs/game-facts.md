@@ -81,7 +81,8 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `LeftSlots` / `RightSlots` / `UpSlots` / `DownSlots` in PreConstruct; entry i of a direction goes to widget i of
   that array, wherever it sits on screen. **The `AssetLibrary.cfg` key `AttachSelectorClass` is very likely not read**
   (absent from the exe's strings, unlike `InventoryWidgetClass`; the class path is hardcoded; static, 2026-12-16), so
-  a restyle = override of that exact asset. The uncooked asset (and its slot and tip widgets) is in the kit's
+  a restyle = override of that exact asset (checked-out copy + one TextBlock showed in game and selecting still
+  worked, EWC 2026-12-16). The uncooked asset (and its slot and tip widgets) is in the kit's
   `FullEditor-WindowsModEditor.pak`. Keep the widgets `SlotGridPanel`, `AttachSelectorTip`, `DetachSlot` and the four
   arrays: native code binds them without null checks.
   Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
