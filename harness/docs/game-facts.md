@@ -135,6 +135,17 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   next to its durability float. An attach keeps no state of its own once installed: the attach item's UID is gone
   and the weapon stores only the index, with no per-item socket (the socket comes from the weapon setup entry).
   So a native layer can key per-item data on the UID and could copy condition, upgrades and attaches across a SID swap.
+  **Attach meshes are rebuilt from the setup entry every time, and a native hook can choose their socket per item**
+  (EWC 2026-12-16, MinHook DLL, held, switched, dropped and NPC guns, no crash). Every attach mesh goes through one
+  builder `(parent mesh, out, out2, item UID, int32* attach index, bool)` that reads the entry's socket FName and
+  calls a spawn function `(parent, mesh, kind, FName socket by value, ...)`, which ends in `AttachToComponent`.
+  Equip and weapon switch rebuild all attaches; installing one attach builds only that one; detaching builds none;
+  dropping rebuilds on the world copy with the same UID; NPC weapons use the same path. All calls run on the game
+  thread. Replacing the socket argument in the spawn call (after checking `DoesSocketExist`, vtable +0x508) moves
+  the mesh for that item only, including its dropped copy, with no flicker. The inventory icon
+  (`WeaponSpecificIcon`) is chosen from the setup entry, not per item, so it does not follow. Retail exe
+  174,769,104 bytes: builder RVA 0x3CC353, spawn RVA 0x3CAEAC, setup parser 0xEC70C8, `FName(len, wchar*, find)`
+  ctor 0x24AA9B6 (callable from the DLL).
 - The `X*` console commands are names in the exe's name table (exec functions of the cheat manager), not visible to
   editor Python; Blueprint `ExecuteConsoleCommand` runs them in the shipping game (OXA's conversion does).
   **Not in the main menu**: it has a player controller and a pawn, but `XRemoveEffectFromPlayer` there crashed the
