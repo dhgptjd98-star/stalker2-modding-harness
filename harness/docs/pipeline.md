@@ -109,6 +109,10 @@ Check the mount in `%LOCALAPPDATA%\Stalker2\Saved\Logs\Stalker2.log` (mount line
 `editor/` scripts activate the plugin and `scan_paths_synchronous` first. Close the editor for scripts that move,
 rename or save assets (a second instance makes the commandlet exit before the script). `delete_asset` on a
 never-saved temp asset crashes the commandlet: leave it unsaved instead.
+A headless run resolves a `/Game/...` path to the BASE game asset even when the mod has an override copy of it
+(`/<Mod>/...` is not in its registry either), so edit an override asset from the open editor with `ue_exec.py`
+(there `/Game/...` resolves to the mod copy only while that mod is the selected one; check a marker first). Python
+`print` from a headless run is not captured: use `unreal.log` and read `%LOCALAPPDATA%\Stalker2\Saved\Logs\Stalker2.log`.
 
 ## 7. Release (only on "cut a release")
 1. The tester confirms the full test matrix in game (the mod's PLAN.md; include gamepad and coexistence with our

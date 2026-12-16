@@ -85,6 +85,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   worked, EWC 2026-12-16). The uncooked asset (and its slot and tip widgets) is in the kit's
   `FullEditor-WindowsModEditor.pak`. Keep the widgets `SlotGridPanel`, `AttachSelectorTip`, `DetachSlot` and the four
   arrays: native code binds them without null checks.
+  Slots can be moved anywhere by their RenderTransform translation alone (grid cells unchanged; in game, EWC
+  2026-12-17). `SlotGridPanel` is a UniformGridPanel whose cells are ~249 px wide and 120 px tall (measured in game,
+  not 120x120 as `MinDesiredSlot` suggests), centre `DetachSlot` at row 3 col 4 with translation (-33,-50): a slot
+  at (row, col) lands at offset x, y from the centre with translation ((4-col)*249 - 33 + x, (3-row)*120 - 50 + y).
   Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
   Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector` (mappable name `AttachSelector`, so players can
   rebind it; also pad D-pad Up and an empty alt row); `IMC_Inventory` T → detach all.
