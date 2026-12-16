@@ -89,6 +89,11 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   2026-12-17). `SlotGridPanel` is a UniformGridPanel whose cells are ~249 px wide and 120 px tall (measured in game,
   not 120x120 as `MinDesiredSlot` suggests), centre `DetachSlot` at row 3 col 4 with translation (-33,-50): a slot
   at (row, col) lands at offset x, y from the centre with translation ((4-col)*249 - 33 + x, (3-row)*120 - 50 + y).
+  A direction array may hold more than 4 widgets (EWC: DownSlots of 12, in game 2026-12-17). Native (retail exe
+  174,769,104 bytes) fills them with Distribute RVA 0x6C79794 (entries `TArray<{int item, int sid, u8 state}>*`,
+  slots `TArray<Slot*>*`, called Up, Down, Left, Right); "one per direction" is DetachByDirection 0x6C78398(view),
+  run from SelectAndEquipAttach 0x6C75DB2(slot) before the slot activates (SelectedSlot is still null then). A native
+  DLL hooking these three split one direction into several groups (EWC, tester-confirmed).
   Keys (`IMC_AttachSelector`, Exclusive): T hold opens, 1-4 / arrows / right stick pick, F / RMB / pad A select,
   Esc closes. `IMC_Exploration` T Down → `IA_AttachSelector` (mappable name `AttachSelector`, so players can
   rebind it; also pad D-pad Up and an empty alt row); `IMC_Inventory` T → detach all.
