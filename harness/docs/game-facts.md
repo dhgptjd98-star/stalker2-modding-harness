@@ -86,9 +86,14 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `FullEditor-WindowsModEditor.pak`. Keep the widgets `SlotGridPanel`, `AttachSelectorTip`, `DetachSlot` and the four
   arrays: native code binds them without null checks.
   Slots can be moved anywhere by their RenderTransform translation alone (grid cells unchanged; in game, EWC
-  2026-12-17). `SlotGridPanel` is a UniformGridPanel whose cells are ~249 px wide and 120 px tall (measured in game,
-  not 120x120 as `MinDesiredSlot` suggests), centre `DetachSlot` at row 3 col 4 with translation (-33,-50): a slot
-  at (row, col) lands at offset x, y from the centre with translation ((4-col)*249 - 33 + x, (3-row)*120 - 50 + y).
+  2026-12-17). `SlotGridPanel` is a UniformGridPanel: its cell size follows its widest child, so measure it in game
+  with your own content (EWC: 120x120 with plain slots, 249 wide while a wide TextBlock sat in the grid). Centre
+  `DetachSlot` is at row 3 col 4 with translation (-33,-50): a slot at (row, col) lands at offset x, y from the centre
+  with translation ((4-col)*CW - 33 + x, (3-row)*CH - 50 + y). Slots in col 4 never depend on CW, so a wrong CW
+  shows only in the other columns. A slot draws ~64 px wide, not 60. The game lists one entry per attachment SID
+  (two of the same kind = one slot). The slot look lives in `W_AttachSelectorSlot_It3` (six background Images with
+  vanilla textures, no runtime SetBrush) and the name box in `W_AttachSelectorTip` (3-piece background + text):
+  both restyle by overriding them (EWC 2026-12-18, in game).
   A direction array may hold more than 4 widgets (EWC: DownSlots of 12, in game 2026-12-17). Native (retail exe
   174,769,104 bytes) fills them with Distribute RVA 0x6C79794 (entries `TArray<{int item, int sid, u8 state}>*`,
   slots `TArray<Slot*>*`, called Up, Down, Left, Right); "one per direction" is DetachByDirection 0x6C78398(view),
