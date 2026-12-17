@@ -94,6 +94,13 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   (two of the same kind = one slot). The slot look lives in `W_AttachSelectorSlot_It3` (six background Images with
   vanilla textures, no runtime SetBrush) and the name box in `W_AttachSelectorTip` (3-piece background + text):
   both restyle by overriding them (EWC 2026-12-18, in game).
+  The slot's own animations re-set its images on every state change: `ResetHighlighted` /
+  `ResetUnhighlighted` key `AttachBackgroundHighlighted` RenderOpacity 1 and Visibility 4 / 2, `Select` /
+  `SelectDetach` key `SelectionFrame` / `SelectionFrameDetach` Visibility. A runtime (Lua) SetRenderOpacity or
+  SetVisibility on those images lasts only until the next hover; `RemoveFromParent()` on them sticks (the animation
+  no longer finds them). UE4SS Lua on these widgets: `GetWidgetFromName` is not callable, `GetAllChildren()` has no
+  `ForEach` (use `GetChildrenCount()`/`GetChildAt(i)`), sub-widgets read as properties (`slot.AttachButton`),
+  `IsHovered()` works for polling hover (EWC 2026-12-18, in game).
   A direction array may hold more than 4 widgets (EWC: DownSlots of 12, in game 2026-12-17). Native (retail exe
   174,769,104 bytes) fills them with Distribute RVA 0x6C79794 (entries `TArray<{int item, int sid, u8 state}>*`,
   slots `TArray<Slot*>*`, called Up, Down, Left, Right); "one per direction" is DetachByDirection 0x6C78398(view),

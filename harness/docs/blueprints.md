@@ -187,6 +187,12 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
 - Actor tick settings too: `t = cdo.get_editor_property('primary_actor_tick')`, set `tick_group`
   (`unreal.TickingGroup.TG_POST_UPDATE_WORK`), `tick_interval`, `start_with_tick_enabled`, write it back, compile.
   `ActorTickFunction` has no `can_ever_tick` in Python. Saving fails (returns False) while PIE runs.
+- Headless (`run_headless.ps1`) the log keeps only Display/Warning/Error lines: `unreal.log` output is lost, so
+  write script output with `unreal.log_warning`. The log file is UTF-16 (decode it before grepping).
+- A Widget Blueprint's `animations` property is protected; reach each animation by path
+  (`find_object(None, '<pkg>.<WBP>:<AnimName>')`, names from the package's name table) and read it with
+  `anim.get_bindings()` → `binding.get_display_name()`, `get_tracks()`, `track.get_property_name()`,
+  `section.get_all_channels()` → `channel.get_keys()` (example: EWC `zonekit/research/2026-12-16-t-menu-6/slot_dump.py`).
 - Material parameter collections at runtime: `unreal.MaterialLibrary.get/set_vector_parameter_value(world, mpc, name,
   LinearColor)` (there is no `KismetMaterialLibrary` in Python).
 - Editor-Python per-frame callbacks (`register_slate_post_tick_callback`) run **after** the frame was queued for
