@@ -100,7 +100,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   SetVisibility on those images lasts only until the next hover; `RemoveFromParent()` on them sticks (the animation
   no longer finds them). UE4SS Lua on these widgets: `GetWidgetFromName` is not callable, `GetAllChildren()` has no
   `ForEach` (use `GetChildrenCount()`/`GetChildAt(i)`), sub-widgets read as properties (`slot.AttachButton`),
-  `IsHovered()` works for polling hover (EWC 2026-12-18, in game).
+  `IsHovered()` works for polling hover, but a left press on a plain hit-testable Image (no button) reads
+  `IsHovered()` false on that tick: take the hover from the tick before the press (EWC 2026-12-18, in game).
+  A row of the attach selector can be cleared from a native DLL: record the view in the fill 0x6C78B94 (rcx), set
+  CurrentChooseLine (+0x3D0) and call DetachByDirection 0x6C78398 (EWC 6b, in game).
   A direction array may hold more than 4 widgets (EWC: DownSlots of 12, in game 2026-12-17). Native (retail exe
   174,769,104 bytes) fills them with Distribute RVA 0x6C79794 (entries `TArray<{int item, int sid, u8 state}>*`,
   slots `TArray<Slot*>*`, called Up, Down, Left, Right); "one per direction" is DetachByDirection 0x6C78398(view),
