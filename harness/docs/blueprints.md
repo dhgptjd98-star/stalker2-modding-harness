@@ -230,6 +230,12 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   (`find_object(None, "<pkg>.<WBP>:WidgetTree.<Name>")`), and `clear_children`, `add_child_to_canvas` /
   `_vertical_box` / `_horizontal_box`, `add_child`, `set_content` and the slot `set_*` calls rebuild the tree; then
   `compile_blueprint` + `save_asset`. `is_variable` is not reachable from Python; variables the paste flagged stay.
+- `Button.set_content(w)` gives `w` a ButtonSlot with centred alignment and 4/2 padding, so a background image in
+  that content shrinks to the content's desired size instead of filling the button. For a round ring that fills the
+  button: `w.slot.set_padding(Margin(0,0,0,0))` and FILL both alignments. To rotate a thin Image into a line:
+  `set_render_transform_angle` (pivot 0.5 by default) on an Image placed at the midpoint, plus a negative slot
+  `set_z_order` to keep it under the buttons. `SlateBrush.image_size` rejects a `Vector2D` from Python (it is a
+  `DeprecateSlateVector2D`); size a brush with a SizeBox (`width_override`/`height_override`) instead.
 - Stalker 2's `PC` class is the player CHARACTER: `IsInputKeyDown`, `CreateWidget`'s Owning Player, input modes and
   `bShowMouseCursor` need `GetPlayerController(0)` (PlayerController), not a `PC` reference.
 
