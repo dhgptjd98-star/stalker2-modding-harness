@@ -47,6 +47,15 @@
   except: `FindAllOf("NiagaraComponent")` + `c:GetAsset():GetFName()` on each crashed the game inside UE4SS.dll
   (access violation reading 0x18, `pcall` does not catch it; Extended Weapon Customization 2026-12-10). Read
   Niagara state from the mod's own Blueprint instead.
+- **Moving components from Lua crashes; let the mod's Blueprint do it** (Extended Weapon Customization 2026-12-19):
+  - `K2_GetComponentsByClass` returns a Lua table, not a TArray (`:ForEach` is nil), and its elements are
+    wrappers that need `:get()`.
+  - `c:K2_AttachToComponent(parent, FName(sock), 2, 2, 2, false)` on a weapon attach mesh did move it, but the game
+    crashed inside UE4SS.dll a few moves later: once on the first table path, once with `FindAllOf` and only on a
+    rail change. Both were access violations, reading 0x0 and then 0x18.
+  - What works: Lua writes a Blueprint variable (here an `FName`) and calls a custom event on the mod's own actor
+    (`bo.FlashWant = FName(want); bo:EWC_MoveFlash()`). The Blueprint loops the pawn's components and attaches.
+    More than 10 moves in a row ran without a crash.
 - UE4SS Debug GUI (`UE4SS-settings.ini` `[Debug]` `GuiConsoleEnabled = 1`, `RenderMode = GameViewportClientTick`)
   gives Live View of all objects; Ctrl+R reloads Lua mods.
 - If UE4SS.log shows repeated `AOB scan` failures then `Fatal Error`, nothing of ours loaded: a game update needs new
