@@ -60,6 +60,11 @@
     exist" on one of them, and the next run crashed inside UE4SS.dll (access violation 0x4c07). Reading the pawn's
     own components (`pawn:K2_GetComponentsByClass`, `StaticMesh`, `GetAttachSocketName`, `IsVisible`, `Mobility`)
     ran many times without trouble. Keep Lua probes to known owners.
+- **Poll from the game thread, not `LoopAsync` + `ExecuteInGameThread`** (UE4SS 4.0.0, EWC 2026-12-19). Two such
+  loops (33 ms and 100 ms, a new closure every tick, each calling widget and Blueprint functions) crashed the game
+  inside UE4SS's Lua VM (access violations reading 0x80, 0x4c07 or 0xffffffffffffffff at the same two code offsets)
+  when the player changed things quickly. That is a corrupt Lua state, not a bad game object. One
+  `LoopInGameThreadWithDelay(33, fn)` loop doing the same work did not crash in the same test.
     More than 10 moves in a row ran without a crash.
 - UE4SS Debug GUI (`UE4SS-settings.ini` `[Debug]` `GuiConsoleEnabled = 1`, `RenderMode = GameViewportClientTick`)
   gives Live View of all objects; Ctrl+R reloads Lua mods.
