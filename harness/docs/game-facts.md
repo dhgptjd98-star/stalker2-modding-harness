@@ -136,6 +136,10 @@ mod learns something about the game itself. Line numbers refer to `<kit>\bp_api_
   `CompatibleAttachments` entry can give an attach a weapon-specific mesh (`MeshPrototypeSID`, AK74 Phantom
   magazine). Body parts have material sections (Kharod `_removable`, SKP `Body` / `PolymerBody`), so a variant could
   hide one with a material override (untested). `MeshPrototypes` can override skeletal mesh materials too.
+- **Retail exe (2.0.x, static, 2026-12-19)**: the parts are built by RVA 0x3CA8F4 `(parent, ctx, TArray<Part>*, out,
+  bool)`, Part 0x38 bytes (+0x00 mesh ref, +0x20 socket FName, +0x28 materials TArray). Its caller inside
+  RebuildAttachMeshes (RVA 0x3C97C9, item UID in r8d; held and world copies) passes the weapon setup + 0xF0. A native
+  hook can hand it another parts array per item (installed upgrades: item data+0xA0). Not tested in game yet.
 - **Upgrades cannot change static parts or meshes.** Upgrade fields: `AttachPrototypeSIDs` (several attaches per
   upgrade), `RequiredUpgradePrototypeSIDs`, `BlockingUpgradePrototypeSIDs`, `InterchangeableUpgradePrototypeSIDs`
   (options of one category), `RequiredItemPrototypeSIDs`, `EffectPrototypeSIDs`. Items take `PreinstalledUpgrades`.
