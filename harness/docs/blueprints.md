@@ -230,6 +230,9 @@ Blueprint "Float" variables are doubles. `BlueprintEditorLibrary.add_member_vari
   (`find_object(None, "<pkg>.<WBP>:WidgetTree.<Name>")`), and `clear_children`, `add_child_to_canvas` /
   `_vertical_box` / `_horizontal_box`, `add_child`, `set_content` and the slot `set_*` calls rebuild the tree; then
   `compile_blueprint` + `save_asset`. `is_variable` is not reachable from Python; variables the paste flagged stay.
+- A `K2Node_DynamicCast` pasted with `bIsPureCast=True` and no exec pins comes back impure: the compile says the
+  cast "was pruned because its Exec pin is not connected" and its target reads as self. Put the cast in the exec
+  chain (then and CastFailed both to the next node) and read its output after it.
 - `Button.set_content(w)` gives `w` a ButtonSlot with centred alignment and 4/2 padding, so a background image in
   that content shrinks to the content's desired size instead of filling the button. For a round ring that fills the
   button: `w.slot.set_padding(Margin(0,0,0,0))` and FILL both alignments. To rotate a thin Image into a line:
