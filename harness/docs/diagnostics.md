@@ -55,6 +55,11 @@
     rail change. Both were access violations, reading 0x0 and then 0x18.
   - What works: Lua writes a Blueprint variable (here an `FName`) and calls a custom event on the mod's own actor
     (`bo.FlashWant = FName(want); bo:EWC_MoveFlash()`). The Blueprint loops the pawn's components and attaches.
+  - Reading is not always safe either: a probe that ran `FindAllOf("StaticMeshComponent")` over the whole world and
+    called `GetOwner()` / `GetFullName()` / `GetAttachParent()` on each M600 mesh logged "Global for __index doesn't
+    exist" on one of them, and the next run crashed inside UE4SS.dll (access violation 0x4c07). Reading the pawn's
+    own components (`pawn:K2_GetComponentsByClass`, `StaticMesh`, `GetAttachSocketName`, `IsVisible`, `Mobility`)
+    ran many times without trouble. Keep Lua probes to known owners.
     More than 10 moves in a row ran without a crash.
 - UE4SS Debug GUI (`UE4SS-settings.ini` `[Debug]` `GuiConsoleEnabled = 1`, `RenderMode = GameViewportClientTick`)
   gives Live View of all objects; Ctrl+R reloads Lua mods.
