@@ -22,6 +22,11 @@ IsOnSkeleton=1
 Begin Object ...
 ```
 - `NumSockets` must equal the number of blocks.
+- A socket with `IsOnSkeleton=1` lives in the Skeleton asset, not the mesh. Renaming it in the mesh editor dirties the
+  Skeleton, so saving the mesh alone keeps the old name on disk and in the cook. The editor still shows the new name
+  until it restarts. Save the Skeleton too, then check the name in its `.uasset`. Editor Python can save it
+  (`EditorAssetLibrary.save_loaded_asset`) but cannot rename a socket: `SkeletalMeshSocket.socket_name` is read-only.
+  A cooked weapon mesh whose sockets are all on the skeleton has no socket names in its own package.
 - Generate it from an asset instead of typing values:
   `python harness/tools/editor/socket_paste.py <SKEL.uasset> [--baseline <vanilla SKEL.uasset>] [--out <file>]`
   (kit Python or any Python 3, stdlib only). With `--baseline` it prints only sockets missing from the baseline, which
